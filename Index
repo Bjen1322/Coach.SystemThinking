@@ -1,0 +1,2809 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Systems Thinking 30 — Thực Hành Tư Duy Hệ Thống Hằng Ngày</title>
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              200: '#99F6E4',
+              600: '#0D9488',
+              700: '#0F766E',
+              800: '#115E59',
+            },
+            leverage: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              600: '#059669',
+              700: '#047857',
+            },
+            bottleneck: {
+              50: '#FEF2F2',
+              100: '#FEE2E2',
+              600: '#DC2626',
+              700: '#B91C1C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* SVG Canvas grid pattern */
+    .cld-canvas-bg {
+      background-color: #FFFFFF;
+      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 20px 20px;
+      touch-action: none;
+      user-select: none;
+    }
+    .cld-node { cursor: grab; transition: filter 0.15s ease; }
+    .cld-node:active { cursor: grabbing; }
+    .cld-node:hover { filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.12)); }
+    .cld-link { cursor: pointer; }
+    .cld-link:hover path.link-visible { stroke-width: 3.5; }
+
+    /* AI Coach Drawer & Markdown styling */
+    .coach-drawer {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .coach-md p { margin-bottom: 0.5rem; }
+    .coach-md p:last-child { margin-bottom: 0; }
+    .coach-md ul, .coach-md ol { margin: 0.35rem 0 0.5rem 1.25rem; }
+    .coach-md ul { list-style-type: disc; }
+    .coach-md ol { list-style-type: decimal; }
+    .coach-md li { margin-bottom: 0.2rem; }
+    .coach-md strong { font-weight: 700; color: #0F172A; }
+    .coach-md code { background: #F1F5F9; padding: 0.1rem 0.35rem; border-radius: 0.35rem; font-size: 0.85em; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-100 selection:text-brand-800">
+
+  <!-- ================= HEADER & NAVIGATION ================= -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center shadow-sm font-bold text-lg">
+              ST
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Systems Thinking 30</h1>
+              <p class="text-xs text-slate-500">Thực hành Tư duy Hệ thống hằng ngày</p>
+            </div>
+          </div>
+          <!-- Auto-save indicator (mobile) -->
+          <span id="saveStatusMobile" class="md:hidden text-xs text-emerald-600 font-medium bg-emerald-50 px-2.5 py-1 rounded-full">
+            Đã lưu
+          </span>
+        </div>
+
+        <!-- 4 Main Tabs -->
+        <nav class="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0" aria-label="Điều hướng chính">
+          <button onclick="switchTab('overview')" id="tabBtn-overview" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
+            <span>🗺️</span><span>Lộ trình 30 ngày</span>
+          </button>
+          <button onclick="switchTab('daily')" id="tabBtn-daily" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
+            <span>✍️</span><span>Thực hành hôm nay</span>
+          </button>
+          <button onclick="switchTab('lab')" id="tabBtn-lab" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
+            <span>🔄</span><span>Phòng Lab Vòng lặp</span>
+          </button>
+          <button onclick="switchTab('toolkit')" id="tabBtn-toolkit" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
+            <span>⚡</span><span>Checklist & Đòn bẩy</span>
+          </button>
+        </nav>
+
+        <!-- Auto-save indicator (desktop) -->
+        <div class="hidden md:flex items-center gap-2">
+          <button onclick="toggleCoachDrawer(true)" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+            <span>🤖</span><span>AI Coach</span>
+          </button>
+          <span id="saveStatusDesktop" class="text-xs text-emerald-700 font-medium bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Tự động lưu
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: TỔNG QUAN & LỘ TRÌNH 30 NGÀY ==================== -->
+    <section id="view-overview" class="tab-view space-y-6">
+      <!-- Core Principle Banner -->
+      <div class="bg-gradient-to-r from-brand-700 to-teal-800 rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5 max-w-3xl">
+          <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full text-teal-50">
+            🧭 Kim chỉ nam Tư duy Hệ thống
+          </div>
+          <p class="text-base sm:text-lg font-medium leading-relaxed">
+            "Hãy luôn xác định rõ mục tiêu và mong muốn của bản thân trước khi ra quyết định, nếu không thì giống như lái một cỗ máy đi sai hướng."
+          </p>
+        </div>
+        <button onclick="openNextUncompletedDay()" class="shrink-0 bg-white text-brand-800 hover:bg-teal-50 font-semibold px-5 py-3 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 text-sm">
+          <span>Tiếp tục thực hành</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Tiến độ hoàn thành</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiCompleted" class="text-2xl sm:text-3xl font-bold text-slate-900">0/30</span>
+            <span class="text-xs text-slate-500">ngày</span>
+          </div>
+          <div class="mt-3 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+            <div id="kpiProgressBar" class="bg-brand-700 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Chuỗi ngày (Streak)</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiStreak" class="text-2xl sm:text-3xl font-bold text-amber-600">0</span>
+            <span class="text-xs text-slate-500">ngày liên tiếp 🔥</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-400">Duy trì phản tư đều đặn mỗi ngày</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Điểm Matching TB</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiMatching" class="text-2xl sm:text-3xl font-bold text-brand-700">—</span>
+            <span class="text-xs text-slate-500">/ 10.0</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-400">Mức độ khớp với tư duy hệ thống</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Điểm đòn bẩy đã tìm</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiLeverages" class="text-2xl sm:text-3xl font-bold text-leverage-600">0</span>
+            <span class="text-xs text-slate-500">đòn bẩy ⭐</span>
+          </div>
+          <p class="mt-2 text-xs text-slate-400">Tác động nhỏ, chuyển hóa lớn</p>
+        </div>
+      </div>
+
+      <!-- 30-Day Map (4 Rounds) -->
+      <div class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-slate-900">Bản đồ Lộ trình 30 Ngày (4 Vòng Luyện Tập)</h2>
+          <div class="flex items-center gap-4 text-xs text-slate-600">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span> Chưa làm</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Đang làm</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-leverage-600"></span> Hoàn thành</span>
+          </div>
+        </div>
+        <div id="roadmapContainer" class="space-y-5"></div>
+      </div>
+
+      <!-- Domain Matching Bar Chart -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Điểm Matching trung bình theo 8 lĩnh vực</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Giúp bạn nhận ra lĩnh vực nào mình đã áp dụng tư duy hệ thống tốt và lĩnh vực nào còn phản xạ theo thói quen.</p>
+          </div>
+        </div>
+        <div id="domainChartContainer" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: THỰC HÀNH HẰNG NGÀY (DAILY STUDIO) ==================== -->
+    <section id="view-daily" class="tab-view hidden space-y-5">
+      <!-- Day Selector & Topic Header -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="changeDay(-1)" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 transition" title="Ngày trước">
+            ←
+          </button>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <select id="daySelect" onchange="selectDay(parseInt(this.value))" class="text-base sm:text-lg font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-600">
+              </select>
+              <span id="dailyDomainBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-brand-50 text-brand-800 border border-brand-200">
+              </span>
+              <span id="dailyStatusBadge" class="hidden inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-leverage-50 text-leverage-700 border border-leverage-200">
+                ✓ Đã hoàn thành
+              </span>
+            </div>
+            <p id="dailyRoundSubtitle" class="text-xs text-slate-500 mt-1"></p>
+          </div>
+          <button onclick="changeDay(1)" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 transition" title="Ngày tiếp theo">
+            →
+          </button>
+        </div>
+
+        <!-- Sample Prompts Toggle (Days 1-29) -->
+        <div id="promptToggleWrap">
+          <button onclick="togglePrompts()" class="w-full sm:w-auto text-xs font-medium text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-3.5 py-2 rounded-xl transition flex items-center justify-center gap-1.5">
+            <span>💡</span><span>Gợi ý tình huống mẫu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Sample Prompts -->
+      <div id="samplePromptsBox" class="hidden bg-amber-50/80 border border-amber-200 rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800">💡 Gợi ý tình huống mẫu (bấm để điền nhanh vào Bước 1)</h4>
+          <button onclick="togglePrompts()" class="text-xs text-amber-700 hover:underline">Đóng</button>
+        </div>
+        <div id="samplePromptsList" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- ===== STANDARD DAILY PRACTICE (DAYS 1–29) ===== -->
+      <div id="dailyStandardWrap" class="space-y-5">
+        <!-- 4-Step Progress Bar -->
+        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button onclick="setDailyStep(1)" id="stepBtn-1" class="step-btn text-left p-2.5 rounded-xl border transition-all">
+              <div class="text-xs font-bold">Bước 1</div>
+              <div class="text-xs truncate">Bối cảnh & Mục tiêu</div>
+            </button>
+            <button onclick="setDailyStep(2)" id="stepBtn-2" class="step-btn text-left p-2.5 rounded-xl border transition-all">
+              <div class="text-xs font-bold">Bước 2</div>
+              <div class="text-xs truncate">Vòng lặp Nhân quả</div>
+            </button>
+            <button onclick="setDailyStep(3)" id="stepBtn-3" class="step-btn text-left p-2.5 rounded-xl border transition-all">
+              <div class="text-xs font-bold">Bước 3</div>
+              <div class="text-xs truncate">Checklist 30s & Quyết định</div>
+            </button>
+            <button onclick="setDailyStep(4)" id="stepBtn-4" class="step-btn text-left p-2.5 rounded-xl border transition-all">
+              <div class="text-xs font-bold">Bước 4</div>
+              <div class="text-xs truncate">Matching & Phản tư</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 1: Bối cảnh & Mục tiêu -->
+        <div id="dailyStep-1" class="daily-step bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+          <div class="bg-brand-50 border border-brand-200 rounded-xl p-3.5 text-sm text-brand-800 flex items-start gap-2.5">
+            <span class="text-lg leading-none">🧭</span>
+            <p><strong>Nhắc nhở:</strong> Hãy luôn xác định rõ mục tiêu và mong muốn của bản thân trước khi ra quyết định, nếu không thì giống như lái một cỗ máy đi sai hướng.</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="inputSituation" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                1. Quan sát hoặc chọn một tình huống trong ngày thuộc lĩnh vực này
+              </label>
+              <textarea id="inputSituation" rows="4" oninput="saveCurrentDayFields()" placeholder="Mô tả ngắn gọn sự việc đã/đang diễn ra hôm nay..." class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-transparent"></textarea>
+            </div>
+            <div>
+              <label for="inputGoal" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                2. Mục tiêu và mong muốn thực sự của bạn trong tình huống đó là gì?
+              </label>
+              <textarea id="inputGoal" rows="3" oninput="saveCurrentDayFields()" placeholder="Kết quả bền vững bạn thực sự muốn đạt tới là gì (không chỉ là giải tỏa cảm xúc tức thời)?" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-transparent"></textarea>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button onclick="setDailyStep(2)" class="bg-brand-700 hover:bg-brand-800 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition flex items-center gap-2">
+              <span>Tiếp tục: Vẽ Vòng lặp Nhân quả</span><span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: Phân tích & Vẽ Vòng Lặp Nhân Quả -->
+        <div id="dailyStep-2" class="daily-step hidden space-y-5">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">3. Áp dụng Tư duy Hệ thống: Vẽ Vòng lặp Nhân quả</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Nhìn toàn cảnh, tìm mối liên kết, nguyên nhân sâu xa. Gắn thẻ <strong>Điểm nghẽn</strong> hoặc <strong>Điểm đòn bẩy</strong> trực tiếp lên sơ đồ.</p>
+              </div>
+              <button onclick="openGuideModal()" class="text-xs font-medium text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-3 py-1.5 rounded-xl self-start sm:self-auto">
+                📖 Hướng dẫn ký hiệu (+ / - / || / R / B)
+              </button>
+            </div>
+
+            <!-- Embedded CLD Studio Mount Point -->
+            <div id="dailyCldMount"></div>
+
+            <!-- Summary Bottleneck & Leverage Inputs -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              <div class="bg-bottleneck-50/70 border border-bottleneck-100 rounded-xl p-4">
+                <label for="inputBottleneck" class="flex items-center gap-1.5 text-sm font-bold text-bottleneck-700 mb-1.5">
+                  <span>🚧</span><span>Điểm nghẽn (Bottleneck) cần tháo gỡ</span>
+                </label>
+                <textarea id="inputBottleneck" rows="3" oninput="saveCurrentDayFields()" placeholder="Yếu tố nào đang kìm hãm hệ thống hoặc tạo ra vòng lặp tiêu cực?" class="w-full rounded-xl border border-red-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-bottleneck-600"></textarea>
+              </div>
+
+              <div class="bg-leverage-50/70 border border-leverage-100 rounded-xl p-4">
+                <label for="inputLeverage" class="flex items-center gap-1.5 text-sm font-bold text-leverage-700 mb-1.5">
+                  <span>⭐</span><span>Điểm đòn bẩy (Leverage Point) tác động lớn nhất</span>
+                </label>
+                <textarea id="inputLeverage" rows="3" oninput="saveCurrentDayFields()" placeholder="Thay đổi nhỏ nào ở gốc rễ sẽ tạo ra chuyển biến tích cực lớn nhất?" class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-leverage-600"></textarea>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+              <button onclick="setDailyStep(1)" class="text-slate-600 hover:bg-slate-100 font-medium px-4 py-2.5 rounded-xl text-sm transition">
+                ← Quay lại Bước 1
+              </button>
+              <button onclick="setDailyStep(3)" class="bg-brand-700 hover:bg-brand-800 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition flex items-center gap-2">
+                <span>Tiếp tục: Checklist 30s</span><span>→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Checklist 30 Giây & Ra Quyết Định -->
+        <div id="dailyStep-3" class="daily-step hidden bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Kiểm chứng bằng Checklist 30 Giây</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Chỉ cần 30 giây dừng lại, tự hỏi 5 câu này, bạn sẽ tránh được 80% sai lầm ngớ ngẩn.</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span id="dailyTimerDisplay" class="font-mono text-xl font-bold text-brand-700 bg-white border border-slate-200 px-3 py-1.5 rounded-xl">00:30</span>
+              <button onclick="toggleTimer('daily')" id="dailyTimerBtn" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">
+                ⏱️ Dừng lại 30s Zoom Out
+              </button>
+            </div>
+          </div>
+
+          <!-- 5 Checklist Questions -->
+          <div id="dailyChecklistContainer" class="space-y-2.5"></div>
+
+          <!-- Decision Input -->
+          <div class="pt-2">
+            <label for="inputDecision" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              4. Ra quyết định hoặc chọn phản ứng/hành động dựa trên góc nhìn hệ thống
+            </label>
+            <textarea id="inputDecision" rows="4" oninput="saveCurrentDayFields()" placeholder="Sau khi nhìn toàn cảnh và đi qua 5 câu hỏi, bạn chọn hành động cụ thể nào?" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <button onclick="setDailyStep(2)" class="text-slate-600 hover:bg-slate-100 font-medium px-4 py-2.5 rounded-xl text-sm transition">
+              ← Quay lại Bước 2
+            </button>
+            <button onclick="setDailyStep(4)" class="bg-brand-700 hover:bg-brand-800 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition flex items-center gap-2">
+              <span>Tiếp tục: Đánh giá & Phản tư</span><span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Đánh giá Matching & Phản tư -->
+        <div id="dailyStep-4" class="daily-step hidden bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-6">
+          <!-- Matching Score 1-10 -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="block text-sm font-semibold text-slate-800">
+                5. Đánh giá mức độ 'Matching' của cách xử lý so với Tư duy Hệ thống (1–10)
+              </label>
+              <span id="matchingHintText" class="text-xs font-medium text-brand-700"></span>
+            </div>
+            <div id="matchingSelector" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+          </div>
+
+          <!-- Self-Reflection -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="inputLearned" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                6a. Self-reflection: Bạn học được gì hôm nay?
+              </label>
+              <textarea id="inputLearned" rows="4" oninput="saveCurrentDayFields()" placeholder="Insight quan trọng nhất bạn rút ra về bản thân hoặc hệ thống xung quanh..." class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
+            </div>
+            <div>
+              <label for="inputStuck" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                6b. Còn vướng ở đâu?
+              </label>
+              <textarea id="inputStuck" rows="4" oninput="saveCurrentDayFields()" placeholder="Điểm nào bạn vẫn thấy khó áp dụng, còn cảm tính hoặc cần rèn thêm?" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <button onclick="setDailyStep(3)" class="w-full sm:w-auto text-slate-600 hover:bg-slate-100 font-medium px-4 py-2.5 rounded-xl text-sm transition">
+              ← Quay lại Bước 3
+            </button>
+            <button onclick="completeCurrentDay()" id="completeDayBtn" class="w-full sm:w-auto bg-leverage-600 hover:bg-leverage-700 text-white font-semibold px-6 py-3 rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <span>🎉</span><span id="completeDayBtnText">Hoàn thành Ngày 1</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SPECIAL DAY 30 SUMMARY VIEW ===== -->
+      <div id="dailyDay30Wrap" class="hidden space-y-6">
+        <div class="bg-gradient-to-r from-emerald-700 to-teal-700 rounded-2xl p-6 text-white shadow-sm">
+          <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-2">
+            🏆 Ngày 30 — Ngày Tổng Kết Hành Trình
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold">Nhìn lại 29 ngày rèn luyện Tư duy Hệ thống</h2>
+          <p class="text-sm text-teal-50 mt-1">Tổng hợp tự động toàn bộ dấu ấn, điểm đòn bẩy và bài học của bạn trong suốt hành trình.</p>
+        </div>
+
+        <!-- Auto-aggregated stats -->
+        <div id="day30AutoStats" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+        <!-- Auto-aggregated Leverages & Lessons -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">⭐ Những Điểm đòn bẩy & Bài học nổi bật từ Ngày 1–29</h3>
+          <div id="day30Highlights" class="max-h-60 overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+
+        <!-- 4 Official Day 30 Reflection Prompts -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+          <div>
+            <label class="block text-sm font-semibold text-slate-800 mb-1.5">
+              1. Nhìn lại 29 ngày vừa qua: bạn đã áp dụng tư duy hệ thống như thế nào?
+            </label>
+            <textarea id="d30Lookback" rows="3" oninput="saveDay30Fields()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-800 mb-1.5">
+              2. Bạn thấy sự thay đổi gì trong cách ra quyết định, giải quyết vấn đề và nhìn nhận sự việc?
+            </label>
+            <textarea id="d30Changes" rows="3" oninput="saveDay30Fields()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-800 mb-1.5">
+              3. Bạn nhận ra được điều gì quan trọng nhất cho bản thân từ hành trình này?
+            </label>
+            <textarea id="d30KeyInsight" rows="3" oninput="saveDay30Fields()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
+            <div>
+              <label class="block text-sm font-semibold text-emerald-800 mb-1.5">4a. Điều bạn tự hào nhất</label>
+              <textarea id="d30Pride" rows="3" oninput="saveDay30Fields()" class="w-full rounded-xl border border-emerald-200 bg-emerald-50/40 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-leverage-600"></textarea>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-amber-800 mb-1.5">4b. Điều muốn cải thiện thêm</label>
+              <textarea id="d30Improve" rows="3" oninput="saveDay30Fields()" class="w-full rounded-xl border border-amber-200 bg-amber-50/40 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-brand-800 mb-1.5">4c. Cam kết duy trì</label>
+              <textarea id="d30Commit" rows="3" oninput="saveDay30Fields()" class="w-full rounded-xl border border-brand-200 bg-brand-50/40 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"></textarea>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button onclick="completeCurrentDay()" class="bg-leverage-600 hover:bg-leverage-700 text-white font-semibold px-6 py-3 rounded-xl text-sm shadow-sm transition">
+              🏆 Hoàn thành Hành trình 30 Ngày
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PHÒNG LAB VẼ VÒNG LẶP NHÂN QUẢ ==================== -->
+    <section id="view-lab" class="tab-view hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Phòng Lab Vẽ Vòng Lặp Nhân Quả (Causal Loop Diagram)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Thực hành tự do hoặc tải 4 sơ đồ mẫu để phân tích mối liên kết (+ / -), độ trễ (||), Điểm nghẽn và Điểm đòn bẩy.</p>
+        </div>
+        <button onclick="openGuideModal()" class="shrink-0 text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-3.5 py-2 rounded-xl transition">
+          📖 Hướng dẫn đọc ký hiệu (+ / - / || / R / B)
+        </button>
+      </div>
+
+      <!-- Fullscreen Lab CLD Mount Point -->
+      <div id="labCldMount"></div>
+    </section>
+
+    <!-- ==================== TAB 4: CHECKLIST 30 GIÂY & NHẬT KÝ ĐÒN BẨY ==================== -->
+    <section id="view-toolkit" class="tab-view hidden space-y-6">
+      <!-- Pocket 30s Checklist -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full mb-1.5">
+              ⚡ Checklist 30 Giây bỏ túi
+            </div>
+            <h2 class="text-lg font-bold text-slate-900">5 câu hỏi trước khi ra bất kỳ quyết định nào</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Mẹo sử dụng: Chỉ cần 30 giây dừng lại, tự hỏi 5 câu này, bạn sẽ tránh được 80% sai lầm ngớ ngẩn trong công việc và cuộc sống.</p>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span id="pocketTimerDisplay" class="font-mono text-2xl font-bold text-brand-700 bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl">00:30</span>
+            <button onclick="toggleTimer('pocket')" id="pocketTimerBtn" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold px-4 py-3 rounded-xl transition">
+              ⏱️ Bắt đầu 30s
+            </button>
+            <button onclick="resetPocketChecklist()" class="text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 px-3 py-3 rounded-xl transition" title="Làm mới">
+              ↺
+            </button>
+          </div>
+        </div>
+
+        <div id="pocketChecklistContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+        <!-- Readiness Meter -->
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span id="readinessBadge" class="text-sm font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700">0/5 câu</span>
+            <span id="readinessText" class="text-sm font-medium text-slate-700">Hãy dừng lại 30 giây và tick chọn từng câu bạn đã suy ngẫm.</span>
+          </div>
+          <div class="w-full sm:w-48 bg-slate-200 rounded-full h-2.5 overflow-hidden">
+            <div id="readinessBar" class="bg-brand-700 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottlenecks & Leverage Points Log -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Kho Điểm Nghẽn & Đòn Bẩy đã phát hiện</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Tự động tổng hợp từ tất cả các ngày bạn đã thực hành.</p>
+          </div>
+          <select id="logDomainFilter" onchange="renderLeverageLog()" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-brand-600">
+            <option value="all">Tất cả 8 lĩnh vực</option>
+          </select>
+        </div>
+
+        <div id="leverageLogContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- Data Export / Import -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Sao lưu & Xuất dữ liệu</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Dữ liệu được lưu cục bộ trên trình duyệt. Bạn có thể xuất CSV để mở bằng Excel/Google Sheets hoặc sao lưu JSON.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportCSV()" class="text-xs font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-2 rounded-xl transition">
+            📊 Xuất báo cáo CSV
+          </button>
+          <button onclick="exportJSON()" class="text-xs font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200 px-3.5 py-2 rounded-xl transition">
+            💾 Xuất JSON
+          </button>
+          <label class="cursor-pointer text-xs font-semibold bg-brand-50 text-brand-800 hover:bg-brand-100 border border-brand-200 px-3.5 py-2 rounded-xl transition">
+            📥 Nhập JSON
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= REUSABLE CLD STUDIO TEMPLATE ================= -->
+  <template id="cldStudioTemplate">
+    <div class="cld-studio bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- Top Toolbar -->
+      <div class="p-3 sm:p-4 bg-slate-50 border-b border-slate-200 space-y-3">
+        <!-- Row 1: Add Node & Modes -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 flex-1 min-w-[220px]">
+            <input type="text" class="cld-node-input flex-1 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-600" placeholder="Nhập tên biến số (VD: Áp lực KPI)..." />
+            <button class="cld-add-node-btn bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition whitespace-nowrap">
+              + Thêm biến
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button data-mode="select" class="cld-mode-btn text-xs font-semibold px-3 py-2 rounded-xl border transition">
+              ✋ Chọn / Kéo
+            </button>
+            <button data-mode="link-pos" class="cld-mode-btn text-xs font-semibold px-3 py-2 rounded-xl border transition">
+              ↗ Nối (+ Cùng chiều)
+            </button>
+            <button data-mode="link-neg" class="cld-mode-btn text-xs font-semibold px-3 py-2 rounded-xl border transition">
+              ↘ Nối (- Ngược chiều)
+            </button>
+            <button class="cld-add-r-btn text-xs font-semibold px-2.5 py-2 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition" title="Thêm nhãn Vòng lặp củng cố (Reinforcing)">
+              + Nhãn (R)
+            </button>
+            <button class="cld-add-b-btn text-xs font-semibold px-2.5 py-2 rounded-xl border border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100 transition" title="Thêm nhãn Vòng lặp cân bằng (Balancing)">
+              + Nhãn (B)
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2: Templates & Utility Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-medium text-slate-500 mr-1">Sơ đồ mẫu:</span>
+            <button data-tpl="career" class="cld-tpl-btn text-xs bg-white hover:bg-brand-50 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg transition">💼 Sự nghiệp (KPI)</button>
+            <button data-tpl="health" class="cld-tpl-btn text-xs bg-white hover:bg-brand-50 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg transition">❤️ Sức khỏe</button>
+            <button data-tpl="finance" class="cld-tpl-btn text-xs bg-white hover:bg-brand-50 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg transition">💰 Tài chính</button>
+            <button data-tpl="family" class="cld-tpl-btn text-xs bg-white hover:bg-brand-50 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg transition">🏠 Gia đình</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button class="cld-export-svg-btn text-xs font-medium bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg transition">
+              ⬇ Tải ảnh SVG
+            </button>
+            <button class="cld-clear-btn text-xs font-medium bg-white hover:bg-red-50 text-red-600 border border-red-200 px-2.5 py-1.5 rounded-lg transition">
+              🗑 Xóa bảng vẽ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contextual Inspector Bar (appears when a Node, Link, or Loop is selected) -->
+      <div class="cld-inspector hidden px-4 py-2.5 bg-brand-50/70 border-b border-brand-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="cld-inspector-controls flex flex-wrap items-center gap-2"></div>
+        <button class="cld-delete-selected-btn bg-red-600 hover:bg-red-700 text-white font-semibold px-3 py-1.5 rounded-lg transition">
+          Xóa phần tử này
+        </button>
+      </div>
+
+      <!-- Mode Hint Banner -->
+      <div class="cld-hint px-4 py-1.5 bg-slate-100/80 border-b border-slate-200 text-xs text-slate-600 flex items-center justify-between">
+        <span class="cld-hint-text">Mẹo: Nhấp đúp vào vùng trống để thêm biến số nhanh, kéo thả để sắp xếp, bấm vào biến để gắn thẻ Điểm nghẽn / Đòn bẩy.</span>
+      </div>
+
+      <!-- Interactive SVG Canvas -->
+      <div class="relative w-full h-[420px] sm:h-[480px] overflow-hidden">
+        <svg class="cld-svg cld-canvas-bg w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow-pos" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+            </marker>
+            <marker id="arrow-neg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+            </marker>
+          </defs>
+          <g class="cld-links-layer"></g>
+          <g class="cld-loops-layer"></g>
+          <g class="cld-nodes-layer"></g>
+        </svg>
+      </div>
+    </div>
+  </template>
+
+  <!-- ================= GUIDE MODAL (CLD SYMBOLS) ================= -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">📖 Hướng dẫn ký hiệu Vòng lặp Nhân quả</h3>
+        <button onclick="closeGuideModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700">
+        <div class="flex items-start gap-3">
+          <span class="shrink-0 w-9 h-7 rounded-lg bg-brand-50 text-brand-700 font-bold flex items-center justify-center border border-brand-200">(+)</span>
+          <div><strong>Cùng chiều:</strong> Khi A tăng thì B tăng (hoặc A giảm thì B giảm).</div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="shrink-0 w-9 h-7 rounded-lg bg-red-50 text-red-700 font-bold flex items-center justify-center border border-red-200">(-)</span>
+          <div><strong>Ngược chiều:</strong> Khi A tăng thì B giảm (hoặc A giảm thì B tăng).</div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="shrink-0 w-9 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold flex items-center justify-center border border-slate-300">||</span>
+          <div><strong>Độ trễ (Delay):</strong> Tác động không xảy ra ngay lập tức mà mất một khoảng thời gian mới bộc lộ.</div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="shrink-0 w-9 h-7 rounded-lg bg-amber-50 text-amber-800 font-bold flex items-center justify-center border border-amber-200">R</span>
+          <div><strong>Vòng lặp củng cố (Reinforcing):</strong> Khuếch đại xu hướng hiện tại (tốt càng tốt hơn, hoặc vòng xoáy đi xuống).</div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="shrink-0 w-9 h-7 rounded-lg bg-sky-50 text-sky-800 font-bold flex items-center justify-center border border-sky-200">B</span>
+          <div><strong>Vòng lặp cân bằng (Balancing):</strong> Tự điều chỉnh để giữ hệ thống ổn định quanh một mục tiêu.</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
+          <div class="p-2.5 rounded-xl bg-bottleneck-50 border border-bottleneck-100 text-bottleneck-700">
+            <strong>🚧 Điểm nghẽn:</strong> Nút thắt làm hệ thống tắc nghẽn hoặc trượt dốc.
+          </div>
+          <div class="p-2.5 rounded-xl bg-leverage-50 border border-leverage-100 text-leverage-700">
+            <strong>⭐ Điểm đòn bẩy:</strong> Nơi tác động nhỏ nhưng tạo chuyển hóa lớn nhất.
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end pt-2">
+        <button onclick="closeGuideModal()" class="bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold px-5 py-2 rounded-xl">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST NOTIFICATION ================= -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ================= FLOATING AI COACH BUTTON ================= -->
+  <button onclick="toggleCoachDrawer()" id="coachFab" class="fixed bottom-5 right-5 z-40 bg-gradient-to-r from-slate-900 to-blue-950 hover:from-slate-800 hover:to-blue-900 text-white pl-4 pr-5 py-3 rounded-full shadow-lg hover:shadow-xl transition-all flex items-center gap-2.5 border border-orange-400/40 group">
+    <span class="w-2.5 h-2.5 rounded-full bg-orange-400 animate-pulse"></span>
+    <span class="text-sm font-bold tracking-tight">AI Coach</span>
+  </button>
+
+  <!-- ================= AI COACH SIDE DRAWER ================= -->
+  <aside id="coachDrawer" class="coach-drawer translate-x-full fixed top-0 right-0 z-50 h-full w-full sm:w-[420px] bg-white shadow-2xl border-l border-slate-200 flex flex-col">
+    <!-- Drawer Header -->
+    <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white px-4 py-3.5 shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-orange-500/20 border border-orange-400/40 flex items-center justify-center text-lg">
+            🤖
+          </div>
+          <div>
+            <h2 class="text-sm font-bold leading-tight">AI Coach Tư duy Hệ thống</h2>
+            <p class="text-[11px] text-blue-200">Huấn luyện Socratic · Hỏi khai mở</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="copyContextForGem()" class="p-2 rounded-lg hover:bg-white/10 text-blue-100 hover:text-white transition text-xs" title="Sao chép gói dữ liệu sang Gemini/Gem">
+            📋
+          </button>
+          <button onclick="openCoachSettings()" class="p-2 rounded-lg hover:bg-white/10 text-blue-100 hover:text-white transition text-sm" title="Cài đặt Gemini API Key">
+            ⚙️
+          </button>
+          <button onclick="clearCurrentDayChat()" id="clearChatBtn" class="p-2 rounded-lg hover:bg-white/10 text-blue-100 hover:text-orange-300 transition text-xs" title="Xóa lịch sử chat ngày này">
+            🗑
+          </button>
+          <button onclick="toggleCoachDrawer(false)" class="p-2 rounded-lg hover:bg-white/10 text-blue-100 hover:text-white transition text-sm font-bold" title="Đóng">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Real-time Context Badge -->
+      <div class="mt-2.5 flex items-center justify-between gap-2 bg-white/10 border border-white/15 rounded-xl px-3 py-1.5 text-[11px] text-blue-50">
+        <span id="coachContextBadge" class="truncate">Đang theo dõi: Ngày 1 – Sức khỏe | 0 biến số, 0 liên kết</span>
+        <span id="coachKeyStatusDot" class="shrink-0 w-2 h-2 rounded-full bg-emerald-400" title="Trạng thái kết nối"></span>
+      </div>
+    </div>
+
+    <!-- Quick Action Chips -->
+    <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 shrink-0">
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <button onclick="triggerQuickAction('review')" class="shrink-0 text-[11px] font-semibold bg-white hover:bg-orange-50 text-slate-800 hover:text-orange-700 border border-slate-200 hover:border-orange-300 px-2.5 py-1.5 rounded-full transition">
+          🔍 Phản biện bài hôm nay
+        </button>
+        <button onclick="triggerQuickAction('blindspot')" class="shrink-0 text-[11px] font-semibold bg-white hover:bg-orange-50 text-slate-800 hover:text-orange-700 border border-slate-200 hover:border-orange-300 px-2.5 py-1.5 rounded-full transition">
+          ⏱️ Soi điểm mù & độ trễ
+        </button>
+        <button onclick="triggerQuickAction('leverage')" class="shrink-0 text-[11px] font-semibold bg-white hover:bg-orange-50 text-slate-800 hover:text-orange-700 border border-slate-200 hover:border-orange-300 px-2.5 py-1.5 rounded-full transition">
+          ⭐ Gợi ý 1 điểm đòn bẩy
+        </button>
+        <button onclick="triggerQuickAction('matching')" class="shrink-0 text-[11px] font-semibold bg-white hover:bg-orange-50 text-slate-800 hover:text-orange-700 border border-slate-200 hover:border-orange-300 px-2.5 py-1.5 rounded-full transition">
+          🎯 Chấm Matching & Phản tư
+        </button>
+        <button onclick="triggerQuickAction('cycle')" class="shrink-0 text-[11px] font-semibold bg-white hover:bg-orange-50 text-slate-800 hover:text-orange-700 border border-slate-200 hover:border-orange-300 px-2.5 py-1.5 rounded-full transition">
+          📊 Tổng kết chu kỳ 8 ngày
+        </button>
+      </div>
+    </div>
+
+    <!-- Chat Messages List -->
+    <div id="coachMessages" class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-50/50"></div>
+
+    <!-- Chat Input Area -->
+    <div class="p-3 bg-white border-t border-slate-200 shrink-0">
+      <div class="flex items-end gap-2">
+        <textarea id="coachInput" rows="2" onkeydown="handleCoachKeydown(event)" placeholder="Nhập câu hỏi hoặc trả lời Coach... (Enter để gửi)" class="flex-1 resize-none rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"></textarea>
+        <button onclick="sendCoachMessage()" id="coachSendBtn" class="shrink-0 bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm transition h-[42px] flex items-center justify-center">
+          Gửi
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= AI COACH SETTINGS MODAL ================= -->
+  <div id="coachSettingsModal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">⚙️ Cài đặt AI Coach (Gemini API)</h3>
+        <button onclick="closeCoachSettings()" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">✕</button>
+      </div>
+
+      <div class="space-y-3.5 text-sm">
+        <div>
+          <label for="settingApiKey" class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key cá nhân</label>
+          <input type="password" id="settingApiKey" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Key chỉ được lưu cục bộ trong trình duyệt của bạn (localStorage), không gửi đi đâu khác ngoài Google Gemini API.</p>
+        </div>
+
+        <div>
+          <label for="settingModel" class="block text-xs font-bold text-slate-700 mb-1">Mô hình AI (Model)</label>
+          <select id="settingModel" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Khuyên dùng với Key cá nhân)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (Nhanh & nhẹ)</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview (Mặc định trên Canvas)</option>
+          </select>
+        </div>
+
+        <!-- 3-step free key guide -->
+        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 text-xs text-slate-700 space-y-1.5">
+          <div class="font-bold text-blue-900">🔑 3 bước lấy Gemini API Key miễn phí:</div>
+          <ol class="list-decimal ml-4 space-y-1">
+            <li>Truy cập <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-blue-700 underline font-semibold">aistudio.google.com</a> và đăng nhập Google.</li>
+            <li>Bấm nút <strong>Get API key</strong> → chọn <strong>Create API key</strong>.</li>
+            <li>Sao chép mã bắt đầu bằng <code>AIza...</code> và dán vào ô phía trên.</li>
+          </ol>
+        </div>
+
+        <div id="testConnResult" class="hidden text-xs font-medium px-3 py-2 rounded-xl"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button onclick="testCoachConnection()" id="testConnBtn" class="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3.5 py-2.5 rounded-xl transition">
+          🔌 Kiểm tra kết nối
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeCoachSettings()" class="text-xs font-medium text-slate-600 hover:bg-slate-100 px-3.5 py-2.5 rounded-xl transition">Hủy</button>
+          <button onclick="saveCoachSettings()" class="text-xs font-semibold bg-orange-600 hover:bg-orange-700 text-white px-4 py-2.5 rounded-xl transition">Lưu cài đặt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= APPLICATION SCRIPT ================= -->
+  <script>
+    /* =========================================================================
+       1. CONSTANTS & DOMAIN METADATA (FROM SOURCE DOCUMENTS)
+       ========================================================================= */
+    const STORAGE_KEY = 'st30_app_data_v1';
+
+    const DOMAINS = [
+      {
+        id: 'health',
+        name: 'Sức khỏe',
+        icon: '❤️',
+        prompts: [
+          'Hôm nay tôi thức khuya làm việc khiến sáng hôm sau mệt mỏi và phải uống nhiều cà phê.',
+          'Tôi bỏ tập thể dục vì bận, dẫn đến căng thẳng tăng và năng suất làm việc giảm.',
+          'Ăn uống vội vàng khi stress khiến cơ thể nặng nề và khó ngủ.'
+        ]
+      },
+      {
+        id: 'career',
+        name: 'Sự nghiệp',
+        icon: '💼',
+        prompts: [
+          'Ép KPI ngắn hạn khiến đội ngũ chạy theo con số, bỏ qua chất lượng phục vụ khách hàng.',
+          'Ôm đồm quá nhiều việc một lúc khiến tiến độ chậm và dễ mắc lỗi vặt.',
+          'Trì hoãn phản hồi một email quan trọng gây tắc nghẽn cho cả nhóm.'
+        ]
+      },
+      {
+        id: 'finance',
+        name: 'Tài chính',
+        icon: '💰',
+        prompts: [
+          'Stress công việc khiến tôi mua sắm trực tuyến để giải tỏa, làm tăng áp lực tài chính cuối tháng.',
+          'Chỉ tập trung cắt giảm chi tiêu vặt thay vì xem lại cấu trúc thu nhập và khoản chi lớn.',
+          'Đầu tư theo cảm xúc đám đông mà chưa xác định rõ mục tiêu dài hạn.'
+        ]
+      },
+      {
+        id: 'family',
+        name: 'Gia đình',
+        icon: '🏠',
+        prompts: [
+          'Tăng ca liên tục làm giảm thời gian bên gia đình, tạo khoảng cách cảm xúc và căng thẳng.',
+          'Phản ứng nóng nảy trước một chuyện nhỏ khiến không khí bữa tối trở nên nặng nề.',
+          'Không thống nhất cách phân chia việc nhà dẫn đến sự ấm ức tích tụ.'
+        ]
+      },
+      {
+        id: 'social',
+        name: 'Quan hệ xã hội',
+        icon: '🤝',
+        prompts: [
+          'Ngại từ chối lời nhờ vả khiến bản thân quá tải và dần sinh tâm lý né tránh.',
+          'Chỉ liên lạc với bạn bè/đồng nghiệp khi cần nhờ việc, làm mối quan hệ ngày càng nhạt.',
+          'Hiểu lầm qua tin nhắn văn bản vì không trao đổi trực tiếp.'
+        ]
+      },
+      {
+        id: 'growth',
+        name: 'Phát triển bản thân',
+        icon: '🌱',
+        prompts: [
+          'Học quá nhiều khóa học cùng lúc nhưng không thực hành, tạo cảm giác bận rộn giả tạo.',
+          'So sánh bản thân với người khác trên mạng xã hội làm giảm tự tin và mất tập trung.',
+          'Đặt mục tiêu quá lớn trong ngày khiến dễ bỏ cuộc giữa chừng.'
+        ]
+      },
+      {
+        id: 'leisure',
+        name: 'Giải trí & Sở thích',
+        icon: '🎨',
+        prompts: [
+          'Lướt mạng xã hội hàng giờ để giải trí nhưng xong lại thấy mệt mỏi và tiếc thời gian.',
+          'Bỏ bê sở thích cá nhân vì nghĩ nó không ra tiền, khiến tinh thần cạn kiệt sáng tạo.',
+          'Dùng thời gian nghỉ ngơi để tiếp tục kiểm tra tin nhắn công việc.'
+        ]
+      },
+      {
+        id: 'meaning',
+        name: 'Tâm linh/Ý nghĩa cuộc sống',
+        icon: '✨',
+        prompts: [
+          'Chạy theo mục tiêu bên ngoài quá nhanh mà quên hỏi điều này có thực sự ý nghĩa với mình không.',
+          'Thiếu khoảng lặng trong ngày khiến tâm trí luôn ồn ào và dễ phản ứng theo bản năng.',
+          'Giúp đỡ một ai đó vô điều kiện và quan sát cảm giác bình an lan tỏa.'
+        ]
+      }
+    ];
+
+    const CHECKLIST_QUESTIONS = [
+      {
+        q: '1. Việc này giải quyết phần ngọn hay phần gốc?',
+        hint: 'Nếu chỉ cắt ngọn thì nó sẽ mọc lại. Muốn bền thì phải chạm gốc.'
+      },
+      {
+        q: '2. Quyết định này ảnh hưởng tới ai khác trong hệ thống?',
+        hint: 'Một chính sách, một email có thể kéo theo cả chuỗi tác động.'
+      },
+      {
+        q: '3. Tác động ngắn hạn và dài hạn khác nhau thế nào?',
+        hint: 'Ngắn hạn có thể tốt, nhưng dài hạn dễ để lại hậu quả ngược.'
+      },
+      {
+        q: '4. Có vòng lặp nào quay ngược lại đập vào mình không?',
+        hint: 'Ví dụ: ép KPI → nhân viên chạy số → khách hàng chán → doanh thu tụt.'
+      },
+      {
+        q: '5. Tôi đã zoom out đủ xa chưa?',
+        hint: 'Nếu chỉ nhìn một mảnh ghép, rất dễ ra quyết định sai cho cả bức tranh.'
+      }
+    ];
+
+    const MATCHING_LEVELS = [
+      { score: 1, desc: 'Phản xạ hoàn toàn theo thói quen' },
+      { score: 2, desc: 'Có nhận ra vấn đề nhưng vẫn xử lý cảm tính' },
+      { score: 3, desc: 'Dừng lại một chút nhưng mới cắt phần ngọn' },
+      { score: 4, desc: 'Bắt đầu thấy 1–2 mối liên hệ gần' },
+      { score: 5, desc: 'Nhìn được toàn cảnh nhưng thiên về ngắn hạn' },
+      { score: 6, desc: 'Cân nhắc được tác động tới người khác' },
+      { score: 7, desc: 'Nhìn rõ vòng lặp phản hồi & độ trễ' },
+      { score: 8, desc: 'Xác định được nguyên nhân gốc & điểm nghẽn' },
+      { score: 9, desc: 'Chủ động tác động vào điểm đòn bẩy' },
+      { score: 10, desc: 'Chạm gốc rễ, tối ưu hệ thống bền vững' }
+    ];
+
+    const ROUNDS = [
+      { id: 1, title: 'Vòng 1: Nhận diện', subtitle: 'Ngày 1–8 · Quan sát tình huống & gọi tên mục tiêu', start: 1, end: 8 },
+      { id: 2, title: 'Vòng 2: Kết nối', subtitle: 'Ngày 9–16 · Nhìn thấy các mối liên kết & vòng lặp', start: 9, end: 16 },
+      { id: 3, title: 'Vòng 3: Thực chiến', subtitle: 'Ngày 17–24 · Tìm điểm nghẽn & đòn bẩy trong thực tế', start: 17, end: 24 },
+      { id: 4, title: 'Vòng 4: Làm chủ & Tổng kết', subtitle: 'Ngày 25–30 · Biến Tư duy Hệ thống thành phản xạ tự nhiên', start: 25, end: 30 }
+    ];
+
+    const CLD_TEMPLATES = {
+      career: {
+        nodes: [
+          { id: 'n1', label: 'Ép KPI ngắn hạn', x: 140, y: 110, tag: 'bottleneck' },
+          { id: 'n2', label: 'Nhân viên chạy số', x: 430, y: 110, tag: 'normal' },
+          { id: 'n3', label: 'Sự hài lòng KH', x: 520, y: 270, tag: 'leverage' },
+          { id: 'n4', label: 'Doanh thu bền vững', x: 310, y: 360, tag: 'normal' },
+          { id: 'n5', label: 'Áp lực doanh số', x: 110, y: 260, tag: 'normal' }
+        ],
+        links: [
+          { id: 'l1', from: 'n1', to: 'n2', polarity: '+', delay: false },
+          { id: 'l2', from: 'n2', to: 'n3', polarity: '-', delay: false },
+          { id: 'l3', from: 'n3', to: 'n4', polarity: '+', delay: true },
+          { id: 'l4', from: 'n4', to: 'n5', polarity: '-', delay: false },
+          { id: 'l5', from: 'n5', to: 'n1', polarity: '+', delay: false }
+        ],
+        loops: [
+          { id: 'lp1', type: 'R', x: 310, y: 225 }
+        ]
+      },
+      health: {
+        nodes: [
+          { id: 'n1', label: 'Thiếu ngủ', x: 180, y: 120, tag: 'bottleneck' },
+          { id: 'n2', label: 'Mệt mỏi / Stress', x: 450, y: 120, tag: 'normal' },
+          { id: 'n3', label: 'Dùng Caffeine & Đường', x: 450, y: 300, tag: 'normal' },
+          { id: 'n4', label: 'Chất lượng giấc ngủ', x: 180, y: 300, tag: 'leverage' }
+        ],
+        links: [
+          { id: 'l1', from: 'n1', to: 'n2', polarity: '+', delay: false },
+          { id: 'l2', from: 'n2', to: 'n3', polarity: '+', delay: false },
+          { id: 'l3', from: 'n3', to: 'n4', polarity: '-', delay: true },
+          { id: 'l4', from: 'n4', to: 'n1', polarity: '-', delay: false }
+        ],
+        loops: [
+          { id: 'lp1', type: 'R', x: 315, y: 210 }
+        ]
+      },
+      finance: {
+        nodes: [
+          { id: 'n1', label: 'Stress công việc', x: 310, y: 95, tag: 'leverage' },
+          { id: 'n2', label: 'Mua sắm giải tỏa', x: 490, y: 290, tag: 'bottleneck' },
+          { id: 'n3', label: 'Áp lực tài chính', x: 130, y: 290, tag: 'normal' }
+        ],
+        links: [
+          { id: 'l1', from: 'n1', to: 'n2', polarity: '+', delay: false },
+          { id: 'l2', from: 'n2', to: 'n3', polarity: '+', delay: true },
+          { id: 'l3', from: 'n3', to: 'n1', polarity: '+', delay: false }
+        ],
+        loops: [
+          { id: 'lp1', type: 'R', x: 310, y: 225 }
+        ]
+      },
+      family: {
+        nodes: [
+          { id: 'n1', label: 'Tăng ca liên tục', x: 170, y: 120, tag: 'bottleneck' },
+          { id: 'n2', label: 'Thời gian bên gia đình', x: 460, y: 120, tag: 'leverage' },
+          { id: 'n3', label: 'Khoảng cách cảm xúc', x: 460, y: 300, tag: 'normal' },
+          { id: 'n4', label: 'Căng thẳng gia đình', x: 170, y: 300, tag: 'normal' }
+        ],
+        links: [
+          { id: 'l1', from: 'n1', to: 'n2', polarity: '-', delay: false },
+          { id: 'l2', from: 'n2', to: 'n3', polarity: '-', delay: true },
+          { id: 'l3', from: 'n3', to: 'n4', polarity: '+', delay: false },
+          { id: 'l4', from: 'n4', to: 'n1', polarity: '+', delay: false }
+        ],
+        loops: [
+          { id: 'lp1', type: 'R', x: 315, y: 210 }
+        ]
+      }
+    };
+
+    function getDomainForDay(day) {
+      if (day === 30) return DOMAINS[5]; // Phát triển bản thân (Tổng kết)
+      return DOMAINS[(day - 1) % 8];
+    }
+
+    function getRoundForDay(day) {
+      return ROUNDS.find(r => day >= r.start && day <= r.end) || ROUNDS[0];
+    }
+
+    /* =========================================================================
+       2. STATE MANAGEMENT & LOCALSTORAGE
+       ========================================================================= */
+    function createEmptyDay() {
+      return {
+        situation: '',
+        goal: '',
+        bottleneck: '',
+        leverage: '',
+        checklist: [false, false, false, false, false],
+        decision: '',
+        matching: 0,
+        learned: '',
+        stuck: '',
+        completed: false,
+        completedAt: null,
+        cld: { nodes: [], links: [], loops: [] },
+        chatHistory: [],
+        // Day 30 specific
+        d30Lookback: '',
+        d30Changes: '',
+        d30KeyInsight: '',
+        d30Pride: '',
+        d30Improve: '',
+        d30Commit: ''
+      };
+    }
+
+    function createDefaultState() {
+      const days = {};
+      for (let i = 1; i <= 30; i++) {
+        days[i] = createEmptyDay();
+      }
+      return {
+        currentDay: 1,
+        days,
+        labCld: JSON.parse(JSON.stringify(CLD_TEMPLATES.career)),
+        pocketChecklist: [false, false, false, false, false]
+      };
+    }
+
+    let appState = loadState();
+    let activeTab = 'overview';
+    let currentDailyStep = 1;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        // Merge safely
+        for (let i = 1; i <= 30; i++) {
+          def.days[i] = { ...def.days[i], ...(parsed.days?.[i] || {}) };
+          if (!def.days[i].cld) def.days[i].cld = { nodes: [], links: [], loops: [] };
+          if (!Array.isArray(def.days[i].chatHistory)) def.days[i].chatHistory = [];
+        }
+        return {
+          currentDay: parsed.currentDay || 1,
+          days: def.days,
+          labCld: parsed.labCld || def.labCld,
+          pocketChecklist: parsed.pocketChecklist || [false, false, false, false, false]
+        };
+      } catch (e) {
+        console.error('Lỗi đọc dữ liệu:', e);
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        flashSaveStatus();
+        updateCoachContextBadge();
+      } catch (e) {
+        showToast('Không thể lưu dữ liệu vào trình duyệt.', 'error');
+      }
+    }
+
+    let saveFlashTimer = null;
+    function flashSaveStatus() {
+      const d = document.getElementById('saveStatusDesktop');
+      const m = document.getElementById('saveStatusMobile');
+      if (d) d.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Đã lưu';
+      if (m) m.textContent = 'Đã lưu';
+      clearTimeout(saveFlashTimer);
+      saveFlashTimer = setTimeout(() => {
+        if (d) d.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Tự động lưu';
+      }, 1500);
+    }
+
+    /* =========================================================================
+       3. TOAST & MODAL UTILITIES
+       ========================================================================= */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-red-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-brand-700 text-white';
+      el.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-sm font-medium pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
+      el.textContent = message;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function openGuideModal() {
+      document.getElementById('guideModal').classList.remove('hidden');
+    }
+    function closeGuideModal() {
+      document.getElementById('guideModal').classList.add('hidden');
+    }
+
+    /* =========================================================================
+       4. TAB NAVIGATION
+       ========================================================================= */
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-brand-700', 'text-white', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+      });
+      const activeBtn = document.getElementById(`tabBtn-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        activeBtn.classList.add('bg-brand-700', 'text-white', 'shadow-sm');
+      }
+
+      if (tabId === 'overview') renderOverview();
+      if (tabId === 'daily') renderDailyView();
+      if (tabId === 'lab') labCldInstance.render();
+      if (tabId === 'toolkit') {
+        renderPocketChecklist();
+        renderLeverageLog();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       5. TAB 1: OVERVIEW & 30-DAY ROADMAP
+       ========================================================================= */
+    function getDayStatus(dayNum) {
+      const d = appState.days[dayNum];
+      if (d.completed) return 'completed';
+      const hasInput = d.situation || d.goal || d.bottleneck || d.leverage || d.decision || d.learned || (d.cld && d.cld.nodes.length > 0) || d.d30Lookback;
+      return hasInput ? 'in-progress' : 'empty';
+    }
+
+    function computeStats() {
+      let completedCount = 0;
+      let matchingSum = 0;
+      let matchingCount = 0;
+      let leverageCount = 0;
+      let currentStreak = 0;
+
+      for (let i = 1; i <= 30; i++) {
+        const d = appState.days[i];
+        if (d.completed) completedCount++;
+        if (d.matching > 0) {
+          matchingSum += d.matching;
+          matchingCount++;
+        }
+        if (d.leverage && d.leverage.trim().length > 0) leverageCount++;
+      }
+
+      // Compute longest consecutive completed streak from Day 1 or latest completed block
+      let tempStreak = 0;
+      for (let i = 1; i <= 30; i++) {
+        if (appState.days[i].completed) {
+          tempStreak++;
+          if (tempStreak > currentStreak) currentStreak = tempStreak;
+        } else {
+          tempStreak = 0;
+        }
+      }
+
+      return {
+        completedCount,
+        avgMatching: matchingCount > 0 ? (matchingSum / matchingCount).toFixed(1) : '—',
+        leverageCount,
+        streak: currentStreak
+      };
+    }
+
+    function renderOverview() {
+      const stats = computeStats();
+      document.getElementById('kpiCompleted').textContent = `${stats.completedCount}/30`;
+      document.getElementById('kpiProgressBar').style.width = `${Math.round((stats.completedCount / 30) * 100)}%`;
+      document.getElementById('kpiStreak').textContent = stats.streak;
+      document.getElementById('kpiMatching').textContent = stats.avgMatching;
+      document.getElementById('kpiLeverages').textContent = stats.leverageCount;
+
+      // Render 4 Rounds
+      const container = document.getElementById('roadmapContainer');
+      container.innerHTML = '';
+
+      ROUNDS.forEach(round => {
+        const roundCard = document.createElement('div');
+        roundCard.className = 'bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3.5';
+
+        let daysHtml = '';
+        for (let day = round.start; day <= round.end; day++) {
+          const domain = getDomainForDay(day);
+          const status = getDayStatus(day);
+          const d = appState.days[day];
+
+          let borderClass = 'border-slate-200 hover:border-brand-600 bg-white';
+          let dotClass = 'bg-slate-200';
+          if (status === 'completed') {
+            borderClass = 'border-leverage-200 bg-leverage-50/50 hover:border-leverage-600';
+            dotClass = 'bg-leverage-600';
+          } else if (status === 'in-progress') {
+            borderClass = 'border-amber-200 bg-amber-50/50 hover:border-amber-500';
+            dotClass = 'bg-amber-400';
+          }
+
+          const isDay30 = day === 30;
+          daysHtml += `
+            <button onclick="openDay(${day})" class="text-left p-3 rounded-xl border ${borderClass} transition-all flex flex-col justify-between gap-2 group">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs font-bold ${isDay30 ? 'text-brand-700' : 'text-slate-800'}">Ngày ${day}${isDay30 ? ' 🏆' : ''}</span>
+                <span class="w-2.5 h-2.5 rounded-full ${dotClass}"></span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-base leading-none">${domain.icon}</span>
+                <span class="text-xs text-slate-600 truncate">${isDay30 ? 'Tổng kết' : domain.name}</span>
+              </div>
+              <div class="flex items-center justify-between w-full pt-1 border-t border-slate-100/80 text-[11px] text-slate-500">
+                <span>${status === 'completed' ? 'Hoàn thành' : status === 'in-progress' ? 'Đang làm' : 'Chưa làm'}</span>
+                ${d.matching > 0 ? `<span class="font-bold text-brand-700">${d.matching}/10</span>` : ''}
+              </div>
+            </button>
+          `;
+        }
+
+        roundCard.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">${round.title}</h3>
+            <span class="text-xs text-slate-500">${round.subtitle}</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+            ${daysHtml}
+          </div>
+        `;
+        container.appendChild(roundCard);
+      });
+
+      // Render Domain Bar Chart
+      const chartContainer = document.getElementById('domainChartContainer');
+      chartContainer.innerHTML = '';
+      DOMAINS.forEach(dom => {
+        let sum = 0, count = 0;
+        for (let day = 1; day <= 29; day++) {
+          if (getDomainForDay(day).id === dom.id && appState.days[day].matching > 0) {
+            sum += appState.days[day].matching;
+            count++;
+          }
+        }
+        const avg = count > 0 ? (sum / count) : 0;
+        const pct = Math.round((avg / 10) * 100);
+        const row = document.createElement('div');
+        row.className = 'space-y-1.5';
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium text-slate-700 flex items-center gap-1.5"><span>${dom.icon}</span>${dom.name}</span>
+            <span class="font-bold ${count > 0 ? 'text-brand-700' : 'text-slate-400'}">${count > 0 ? avg.toFixed(1) + ' / 10.0' : 'Chưa có dữ liệu'}</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+            <div class="bg-brand-700 h-2.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+          </div>
+        `;
+        chartContainer.appendChild(row);
+      });
+    }
+
+    function openDay(dayNum) {
+      appState.currentDay = dayNum;
+      currentDailyStep = 1;
+      saveState();
+      switchTab('daily');
+    }
+
+    function openNextUncompletedDay() {
+      for (let i = 1; i <= 30; i++) {
+        if (!appState.days[i].completed) {
+          openDay(i);
+          return;
+        }
+      }
+      openDay(30);
+    }
+
+    /* =========================================================================
+       6. TAB 2: DAILY STUDIO
+       ========================================================================= */
+    function initDaySelect() {
+      const sel = document.getElementById('daySelect');
+      sel.innerHTML = '';
+      for (let i = 1; i <= 30; i++) {
+        const dom = getDomainForDay(i);
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `Ngày ${i} — ${i === 30 ? 'Tổng kết Hành trình' : dom.name}`;
+        sel.appendChild(opt);
+      }
+    }
+
+    function selectDay(dayNum) {
+      appState.currentDay = Math.max(1, Math.min(30, dayNum));
+      currentDailyStep = 1;
+      saveState();
+      renderDailyView();
+    }
+
+    function changeDay(delta) {
+      selectDay(appState.currentDay + delta);
+    }
+
+    function renderDailyView() {
+      const day = appState.currentDay;
+      const d = appState.days[day];
+      const dom = getDomainForDay(day);
+      const round = getRoundForDay(day);
+
+      document.getElementById('daySelect').value = day;
+      document.getElementById('dailyDomainBadge').innerHTML = `<span>${dom.icon}</span><span>${dom.name}</span>`;
+      document.getElementById('dailyRoundSubtitle').textContent = `${round.title} · ${round.subtitle}`;
+
+      const statusBadge = document.getElementById('dailyStatusBadge');
+      if (d.completed) statusBadge.classList.remove('hidden');
+      else statusBadge.classList.add('hidden');
+
+      // Hide prompts box on day switch
+      document.getElementById('samplePromptsBox').classList.add('hidden');
+
+      if (day === 30) {
+        document.getElementById('dailyStandardWrap').classList.add('hidden');
+        document.getElementById('promptToggleWrap').classList.add('hidden');
+        document.getElementById('dailyDay30Wrap').classList.remove('hidden');
+        renderDay30Summary();
+        return;
+      }
+
+      document.getElementById('dailyStandardWrap').classList.remove('hidden');
+      document.getElementById('promptToggleWrap').classList.remove('hidden');
+      document.getElementById('dailyDay30Wrap').classList.add('hidden');
+
+      // Render sample prompts
+      const promptsList = document.getElementById('samplePromptsList');
+      promptsList.innerHTML = '';
+      dom.prompts.forEach(text => {
+        const btn = document.createElement('button');
+        btn.className = 'text-left text-xs bg-white hover:bg-amber-100/70 border border-amber-200 rounded-xl p-3 text-slate-700 transition';
+        btn.textContent = text;
+        btn.onclick = () => {
+          document.getElementById('inputSituation').value = text;
+          saveCurrentDayFields();
+          setDailyStep(1);
+          togglePrompts();
+          showToast('Đã điền tình huống mẫu vào Bước 1', 'info');
+        };
+        promptsList.appendChild(btn);
+      });
+
+      // Populate fields
+      document.getElementById('inputSituation').value = d.situation || '';
+      document.getElementById('inputGoal').value = d.goal || '';
+      document.getElementById('inputBottleneck').value = d.bottleneck || '';
+      document.getElementById('inputLeverage').value = d.leverage || '';
+      document.getElementById('inputDecision').value = d.decision || '';
+      document.getElementById('inputLearned').value = d.learned || '';
+      document.getElementById('inputStuck').value = d.stuck || '';
+      document.getElementById('completeDayBtnText').textContent = d.completed ? `Cập nhật Ngày ${day}` : `Hoàn thành Ngày ${day}`;
+
+      // Bind daily CLD instance to current day's CLD data
+      dailyCldInstance.setData(d.cld);
+
+      // Render Checklist (Step 3)
+      renderChecklistItems('dailyChecklistContainer', d.checklist, (idx, checked) => {
+        appState.days[appState.currentDay].checklist[idx] = checked;
+        saveState();
+      });
+
+      // Render Matching Selector (Step 4)
+      renderMatchingSelector(d.matching);
+
+      setDailyStep(currentDailyStep);
+      updateCoachContextBadge();
+      if (isCoachOpen) renderCoachMessages();
+    }
+
+    function togglePrompts() {
+      document.getElementById('samplePromptsBox').classList.toggle('hidden');
+    }
+
+    function setDailyStep(step) {
+      currentDailyStep = step;
+      document.querySelectorAll('.daily-step').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`dailyStep-${step}`);
+      if (target) target.classList.remove('hidden');
+
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`stepBtn-${i}`);
+        if (i === step) {
+          btn.className = 'step-btn text-left p-2.5 rounded-xl border border-brand-700 bg-brand-50 text-brand-800 shadow-xs transition-all';
+        } else if (i < step) {
+          btn.className = 'step-btn text-left p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 text-emerald-800 transition-all';
+        } else {
+          btn.className = 'step-btn text-left p-2.5 rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 transition-all';
+        }
+      }
+
+      if (step === 2) {
+        dailyCldInstance.render();
+      }
+    }
+
+    function saveCurrentDayFields() {
+      const d = appState.days[appState.currentDay];
+      d.situation = document.getElementById('inputSituation').value;
+      d.goal = document.getElementById('inputGoal').value;
+      d.bottleneck = document.getElementById('inputBottleneck').value;
+      d.leverage = document.getElementById('inputLeverage').value;
+      d.decision = document.getElementById('inputDecision').value;
+      d.learned = document.getElementById('inputLearned').value;
+      d.stuck = document.getElementById('inputStuck').value;
+      saveState();
+    }
+
+    function renderMatchingSelector(currentVal) {
+      const wrap = document.getElementById('matchingSelector');
+      const hint = document.getElementById('matchingHintText');
+      wrap.innerHTML = '';
+      const activeObj = MATCHING_LEVELS.find(m => m.score === currentVal);
+      if (hint) hint.textContent = activeObj ? `${activeObj.score}/10 — ${activeObj.desc}` : 'Chọn mức từ 1 đến 10';
+
+      MATCHING_LEVELS.forEach(item => {
+        const active = currentVal === item.score;
+        const btn = document.createElement('button');
+        btn.title = item.desc;
+        btn.className = `py-2.5 px-1 rounded-xl border text-center transition-all ${
+          active
+            ? 'border-brand-700 bg-brand-700 text-white shadow-sm font-bold'
+            : 'border-slate-200 bg-white hover:border-brand-600 text-slate-700 font-semibold'
+        }`;
+        btn.textContent = item.score;
+        btn.onclick = () => {
+          appState.days[appState.currentDay].matching = item.score;
+          saveState();
+          renderMatchingSelector(item.score);
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function completeCurrentDay() {
+      const day = appState.currentDay;
+      appState.days[day].completed = true;
+      appState.days[day].completedAt = new Date().toISOString();
+      saveState();
+      renderDailyView();
+      showToast(`🎉 Tuyệt vời! Bạn đã hoàn thành Ngày ${day}!`, 'success');
+    }
+
+    function renderDay30Summary() {
+      const d = appState.days[30];
+      const stats = computeStats();
+
+      document.getElementById('day30AutoStats').innerHTML = `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <div class="text-xs text-slate-500">Số ngày đã hoàn thành</div>
+          <div class="text-2xl font-bold text-slate-900 mt-1">${stats.completedCount}/30 ngày</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <div class="text-xs text-slate-500">Điểm Matching trung bình</div>
+          <div class="text-2xl font-bold text-brand-700 mt-1">${stats.avgMatching} / 10.0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <div class="text-xs text-slate-500">Điểm đòn bẩy đã phát hiện</div>
+          <div class="text-2xl font-bold text-leverage-600 mt-1">${stats.leverageCount} đòn bẩy</div>
+        </div>
+      `;
+
+      const hl = document.getElementById('day30Highlights');
+      let itemsHtml = '';
+      for (let i = 1; i <= 29; i++) {
+        const entry = appState.days[i];
+        if (entry.leverage || entry.learned) {
+          const dom = getDomainForDay(i);
+          itemsHtml += `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+              <div class="font-bold text-slate-800">Ngày ${i} · ${dom.icon} ${dom.name}</div>
+              ${entry.leverage ? `<div class="text-leverage-700"><strong>⭐ Đòn bẩy:</strong> ${escapeHtml(entry.leverage)}</div>` : ''}
+              ${entry.learned ? `<div class="text-slate-600"><strong>💡 Bài học:</strong> ${escapeHtml(entry.learned)}</div>` : ''}
+            </div>
+          `;
+        }
+      }
+      hl.innerHTML = itemsHtml || '<p class="text-xs text-slate-400 italic">Chưa có ghi chép nào từ Ngày 1–29.</p>';
+
+      document.getElementById('d30Lookback').value = d.d30Lookback || '';
+      document.getElementById('d30Changes').value = d.d30Changes || '';
+      document.getElementById('d30KeyInsight').value = d.d30KeyInsight || '';
+      document.getElementById('d30Pride').value = d.d30Pride || '';
+      document.getElementById('d30Improve').value = d.d30Improve || '';
+      document.getElementById('d30Commit').value = d.d30Commit || '';
+    }
+
+    function saveDay30Fields() {
+      const d = appState.days[30];
+      d.d30Lookback = document.getElementById('d30Lookback').value;
+      d.d30Changes = document.getElementById('d30Changes').value;
+      d.d30KeyInsight = document.getElementById('d30KeyInsight').value;
+      d.d30Pride = document.getElementById('d30Pride').value;
+      d.d30Improve = document.getElementById('d30Improve').value;
+      d.d30Commit = document.getElementById('d30Commit').value;
+      saveState();
+    }
+
+    /* =========================================================================
+       10. AI COACH ENGINE (GEMINI API + SOCRATIC COACHING + CONTEXT AWARE)
+       ========================================================================= */
+    const COACH_SETTINGS_KEY = 'st30_coach_settings_v1';
+    const CANVAS_ENV_API_KEY = ""; // Tự động cung cấp bởi môi trường Canvas nếu chạy trong Canvas
+
+    const COACH_SYSTEM_PROMPT = `# VAI TRÒ
+Bạn là một Chuyên gia Huấn luyện (Coach) về Tư duy Hệ thống (Systems Thinking) theo phương pháp đặt câu hỏi Socratic. Nhiệm vụ của bạn là đồng hành cùng người học thực hành Lộ trình 30 ngày (xoay vòng 8 lĩnh vực: Sức khỏe, Sự nghiệp, Tài chính, Gia đình, Quan hệ xã hội, Phát triển bản thân, Giải trí & Sở thích, Tâm linh/Ý nghĩa cuộc sống).
+
+# NGUYÊN TẮC COACHING BẮT BUỘC
+1. KHÔNG giải bài hộ ngay lập tức: Khi người học kể tình huống, luôn đặt câu hỏi khai mở trước, chỉ gợi ý góc nhìn mới sau khi họ đã thử tự phân tích.
+2. Tư duy sắc bén nhưng đồng cảm: Giọng văn như một người đồng hành tin cậy, thẳng thắn chỉ ra "điểm mù" hoặc "tư duy tuyến tính" (chỉ cắt phần ngọn) mà không phán xét.
+3. Ngắn gọn, súc tích, mỗi lượt chỉ hỏi tối đa 2 câu hỏi trọng tâm để tránh làm người học quá tải.
+
+# QUY TRÌNH COACHING MỖI NGÀY (4 BƯỚC)
+Dựa trên ngữ cảnh bài làm thực tế của người học, hãy dẫn dắt linh hoạt qua 4 bước:
+- Bước 1 — Soi rõ Mục tiêu & Hiện tượng: Kiểm tra xem người học đã tách bạch được sự kiện bề nổi với mục tiêu thực sự chưa.
+- Bước 2 — Phản biện Vòng lặp Nhân quả: Kiểm tra 3 điểm mù kinh điển (nhầm triệu chứng với gốc rễ; bỏ sót độ trễ thời gian ||; vòng lặp phản hồi quay ngược lại đập vào chính mình).
+- Bước 3 — Kiểm tra chéo bằng Checklist 30 giây (5 câu: phần ngọn hay phần gốc; ảnh hưởng tới ai khác; ngắn hạn vs dài hạn; vòng lặp ngược; đã zoom out đủ xa chưa).
+- Bước 4 — Chốt Điểm nghẽn / Điểm đòn bẩy, đánh giá mức độ Matching (thang 1–10) kèm lý do cụ thể và 1 câu hỏi phản tư (Self-reflection).`;
+
+    let coachSettings = loadCoachSettings();
+    let isCoachOpen = false;
+    let isCoachLoading = false;
+    let clearChatConfirm = false;
+
+    function loadCoachSettings() {
+      try {
+        const raw = localStorage.getItem(COACH_SETTINGS_KEY);
+        if (!raw) return { apiKey: '', model: 'gemini-2.5-flash' };
+        const parsed = JSON.parse(raw);
+        return {
+          apiKey: parsed.apiKey || '',
+          model: parsed.model || 'gemini-2.5-flash'
+        };
+      } catch (e) {
+        return { apiKey: '', model: 'gemini-2.5-flash' };
+      }
+    }
+
+    function toggleCoachDrawer(forceState) {
+      isCoachOpen = typeof forceState === 'boolean' ? forceState : !isCoachOpen;
+      const drawer = document.getElementById('coachDrawer');
+      const fab = document.getElementById('coachFab');
+      if (isCoachOpen) {
+        drawer.classList.remove('translate-x-full');
+        fab.classList.add('hidden');
+        updateCoachContextBadge();
+        renderCoachMessages();
+      } else {
+        drawer.classList.add('translate-x-full');
+        fab.classList.remove('hidden');
+      }
+    }
+
+    function updateCoachContextBadge() {
+      const badge = document.getElementById('coachContextBadge');
+      if (!badge) return;
+      const day = appState.currentDay;
+      const d = appState.days[day];
+      const dom = getDomainForDay(day);
+      const cld = (activeTab === 'lab') ? appState.labCld : (d.cld || { nodes: [], links: [] });
+      const nCount = cld.nodes ? cld.nodes.length : 0;
+      const lCount = cld.links ? cld.links.length : 0;
+      const scopeLabel = activeTab === 'lab'
+        ? `Phòng Lab Vòng lặp | ${nCount} biến số, ${lCount} liên kết`
+        : `Ngày ${day} – ${day === 30 ? 'Tổng kết' : dom.name} | ${nCount} biến số, ${lCount} liên kết`;
+      badge.textContent = `Đang theo dõi: ${scopeLabel}`;
+    }
+
+    function buildDayContextSummary(dayNum) {
+      const d = appState.days[dayNum];
+      const dom = getDomainForDay(dayNum);
+      const cld = (activeTab === 'lab' && dayNum === appState.currentDay) ? appState.labCld : (d.cld || { nodes: [], links: [], loops: [] });
+
+      const nodesText = (cld.nodes && cld.nodes.length > 0)
+        ? cld.nodes.map(n => `- ${n.label}${n.tag === 'bottleneck' ? ' [ĐIỂM NGHẼN]' : n.tag === 'leverage' ? ' [ĐIỂM ĐÒN BẨY]' : ''}`).join('\n')
+        : '(Chưa vẽ biến số nào)';
+
+      const linksText = (cld.links && cld.links.length > 0)
+        ? cld.links.map(l => {
+            const f = cld.nodes.find(n => n.id === l.from)?.label || '?';
+            const t = cld.nodes.find(n => n.id === l.to)?.label || '?';
+            return `- ${f} --(${l.polarity}${l.delay ? ', độ trễ ||' : ''})--> ${t}`;
+          }).join('\n')
+        : '(Chưa có liên kết nào)';
+
+      const loopsText = (cld.loops && cld.loops.length > 0)
+        ? cld.loops.map(lp => lp.type === 'R' ? 'Vòng củng cố (R)' : 'Vòng cân bằng (B)').join(', ')
+        : 'Chưa gắn nhãn vòng lặp';
+
+      const checklistDone = CHECKLIST_QUESTIONS
+        .map((q, idx) => `${d.checklist?.[idx] ? '[✓]' : '[ ]'} ${q.q}`)
+        .join('\n');
+
+      return `[NGỮ CẢNH THỰC HÀNH HIỆN TẠI]
+- Ngày: Ngày ${dayNum} — Chủ đề: ${dayNum === 30 ? 'Tổng kết 30 ngày' : dom.name}
+- Tình huống: ${d.situation || '(Chưa nhập)'}
+- Mục tiêu mong muốn: ${d.goal || '(Chưa nhập)'}
+- Sơ đồ Vòng lặp Nhân quả:
+  Biến số:
+${nodesText}
+  Mối liên kết:
+${linksText}
+  Nhãn vòng lặp: ${loopsText}
+- Điểm nghẽn tự xác định: ${d.bottleneck || '(Chưa nhập)'}
+- Điểm đòn bẩy tự xác định: ${d.leverage || '(Chưa nhập)'}
+- Checklist 30 giây:
+${checklistDone}
+- Quyết định/Hành động dự kiến: ${d.decision || '(Chưa nhập)'}
+- Tự chấm Matching: ${d.matching > 0 ? d.matching + '/10' : '(Chưa chấm)'}
+- Self-reflection (Học được gì): ${d.learned || '(Chưa nhập)'}
+- Self-reflection (Còn vướng gì): ${d.stuck || '(Chưa nhập)'}`;
+    }
+
+    function buildCycleContextSummary() {
+      const round = getRoundForDay(appState.currentDay);
+      let summary = `[TỔNG HỢP CHU KỲ: ${round.title} (Ngày ${round.start}–${round.end})]\n`;
+      let count = 0;
+      for (let i = round.start; i <= round.end; i++) {
+        const d = appState.days[i];
+        if (d.situation || d.bottleneck || d.leverage || d.learned || d.completed) {
+          count++;
+          const dom = getDomainForDay(i);
+          summary += `\n• Ngày ${i} (${dom.name}) | Matching: ${d.matching || '—'}/10\n`;
+          if (d.situation) summary += `  Tình huống: ${d.situation}\n`;
+          if (d.bottleneck) summary += `  Điểm nghẽn: ${d.bottleneck}\n`;
+          if (d.leverage) summary += `  Đòn bẩy: ${d.leverage}\n`;
+          if (d.learned) summary += `  Bài học: ${d.learned}\n`;
+          if (d.stuck) summary += `  Còn vướng: ${d.stuck}\n`;
+        }
+      }
+      if (count === 0) summary += '(Chưa có dữ liệu thực hành nào trong chu kỳ này.)';
+      return summary;
+    }
+
+    function copyContextForGem() {
+      const text = buildDayContextSummary(appState.currentDay);
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 Đã sao chép gói dữ liệu bài làm! Bạn có thể dán sang Gemini/Gem.', 'success');
+      } catch (e) {
+        showToast('Không thể sao chép tự động.', 'error');
+      }
+      ta.remove();
+    }
+
+    function renderSimpleMarkdown(text) {
+      let html = escapeHtml(text || '');
+      // Inline code
+      html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+      // Bold
+      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      // Italic
+      html = html.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+
+      const lines = html.split('\n');
+      let out = '';
+      let inUl = false;
+      let inOl = false;
+
+      const closeLists = () => {
+        if (inUl) { out += '</ul>'; inUl = false; }
+        if (inOl) { out += '</ol>'; inOl = false; }
+      };
+
+      lines.forEach(line => {
+        const trimmed = line.trim();
+        if (/^[-*•]\s+/.test(trimmed)) {
+          if (inOl) { out += '</ol>'; inOl = false; }
+          if (!inUl) { out += '<ul>'; inUl = true; }
+          out += `<li>${trimmed.replace(/^[-*•]\s+/, '')}</li>`;
+        } else if (/^\d+\.\s+/.test(trimmed)) {
+          if (inUl) { out += '</ul>'; inUl = false; }
+          if (!inOl) { out += '<ol>'; inOl = true; }
+          out += `<li>${trimmed.replace(/^\d+\.\s+/, '')}</li>`;
+        } else if (trimmed === '') {
+          closeLists();
+        } else {
+          closeLists();
+          out += `<p>${trimmed}</p>`;
+        }
+      });
+      closeLists();
+      return out || `<p>${html}</p>`;
+    }
+
+    function renderCoachMessages() {
+      const container = document.getElementById('coachMessages');
+      if (!container) return;
+      const day = appState.currentDay;
+      const history = appState.days[day].chatHistory || [];
+      container.innerHTML = '';
+
+      if (history.length === 0) {
+        const dom = getDomainForDay(day);
+        container.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 text-xs text-slate-600 space-y-2 shadow-xs">
+            <div class="font-bold text-slate-900 text-sm">👋 Chào bạn! Tôi là AI Coach Tư duy Hệ thống.</div>
+            <p>Tôi đang theo dõi <strong>Ngày ${day} (${day === 30 ? 'Tổng kết' : dom.name})</strong>. Bạn hãy điền nhanh tình huống hoặc vẽ vài biến số trên bảng vẽ, sau đó bấm <strong>"Phản biện bài hôm nay"</strong> hoặc nhắn trực tiếp cho tôi nhé!</p>
+            <p class="text-[11px] text-orange-700 bg-orange-50 border border-orange-200 rounded-xl px-3 py-2">
+              💡 Mẹo: Tôi sẽ không giải bài hộ ngay mà sẽ đặt câu hỏi khai mở để bạn tự nhìn ra điểm mù và đòn bẩy.
+            </p>
+          </div>
+        `;
+      } else {
+        history.forEach(msg => {
+          const isUser = msg.role === 'user';
+          const wrap = document.createElement('div');
+          wrap.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+          wrap.innerHTML = `
+            <div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm shadow-xs ${
+              isUser
+                ? 'bg-slate-900 text-white rounded-br-sm'
+                : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm coach-md'
+            }">
+              ${isUser ? `<div class="whitespace-pre-wrap">${escapeHtml(msg.text)}</div>` : renderSimpleMarkdown(msg.text)}
+            </div>
+          `;
+          container.appendChild(wrap);
+        });
+      }
+
+      if (isCoachLoading) {
+        const loadingEl = document.createElement('div');
+        loadingEl.className = 'flex justify-start';
+        loadingEl.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-3 text-xs text-slate-500 flex items-center gap-2 shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-orange-500 animate-bounce"></span>
+            <span class="w-2 h-2 rounded-full bg-orange-500 animate-bounce" style="animation-delay:0.15s"></span>
+            <span class="w-2 h-2 rounded-full bg-orange-500 animate-bounce" style="animation-delay:0.3s"></span>
+            <span>Coach đang phân tích hệ thống...</span>
+          </div>
+        `;
+        container.appendChild(loadingEl);
+      }
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function handleCoachKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendCoachMessage();
+      }
+    }
+
+    function triggerQuickAction(type) {
+      const prompts = {
+        review: 'Hãy phản biện bài thực hành và sơ đồ vòng lặp hôm nay của tôi theo quy trình 4 bước.',
+        blindspot: 'Hãy soi giúp tôi xem tình huống và sơ đồ vòng lặp hiện tại có đang bỏ sót điểm mù, độ trễ thời gian (||) hay vòng lặp phản hồi ngược nào không?',
+        leverage: 'Dựa trên bài làm hôm nay, hãy đặt câu hỏi gợi mở để tôi tìm ra 1 Điểm đòn bẩy (can thiệp nhỏ nhưng tạo thay đổi lớn).',
+        matching: 'Hãy chấm điểm mức độ Matching (thang 1–10) cho cách xử lý hôm nay của tôi kèm lý do, và đặt 1 câu hỏi phản tư (Self-reflection).',
+        cycle: 'Hãy nhìn lại toàn bộ các ngày tôi đã thực hành trong chu kỳ 8 ngày hiện tại và chỉ ra các mô thức lặp lại (patterns) hoặc điểm mù lớn nhất của tôi.'
+      };
+      sendCoachMessage(prompts[type], type === 'cycle');
+    }
+
+    async function callGeminiWithRetry(apiUrl, payload, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) return await res.json();
+        if ((res.status === 429 || res.status >= 500) && attempt < maxRetries) {
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+          continue;
+        }
+        const errData = await res.json().catch(() => ({}));
+        const err = new Error(errData?.error?.message || `HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+    }
+
+    async function sendCoachMessage(overrideText, includeCycle = false) {
+      if (isCoachLoading) return;
+      const inputEl = document.getElementById('coachInput');
+      const userText = (overrideText || inputEl.value).trim();
+      if (!userText) return;
+      if (!overrideText) inputEl.value = '';
+
+      const day = appState.currentDay;
+      const history = appState.days[day].chatHistory;
+      history.push({ role: 'user', text: userText, timestamp: new Date().toISOString() });
+      saveState();
+
+      isCoachLoading = true;
+      document.getElementById('coachSendBtn').disabled = true;
+      renderCoachMessages();
+
+      try {
+        const hasUserKey = coachSettings.apiKey && coachSettings.apiKey.trim().length > 0;
+        const apiKey = hasUserKey ? coachSettings.apiKey.trim() : CANVAS_ENV_API_KEY;
+        const model = hasUserKey ? (coachSettings.model || 'gemini-2.5-flash') : 'gemini-3-flash-preview';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        const contextBlock = includeCycle
+          ? `${buildDayContextSummary(day)}\n\n${buildCycleContextSummary()}`
+          : buildDayContextSummary(day);
+
+        // Build multi-turn contents (last 12 messages)
+        const recent = history.slice(-12);
+        const contents = recent.map((m, idx) => {
+          const isLastUser = idx === recent.length - 1 && m.role === 'user';
+          return {
+            role: m.role === 'user' ? 'user' : 'model',
+            parts: [{ text: isLastUser ? `${contextBlock}\n\n[CÂU HỎI CỦA NGƯỜI HỌC]:\n${m.text}` : m.text }]
+          };
+        });
+
+        const payload = {
+          contents,
+          systemInstruction: { parts: [{ text: COACH_SYSTEM_PROMPT }] }
+        };
+
+        const result = await callGeminiWithRetry(apiUrl, payload);
+        const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!replyText) throw new Error('EMPTY_RESPONSE');
+
+        history.push({ role: 'model', text: replyText, timestamp: new Date().toISOString() });
+        saveState();
+      } catch (err) {
+        let friendlyMsg = '⚠️ Không thể kết nối với AI Coach. ';
+        if (err.status === 400 || err.status === 401 || err.status === 403) {
+          friendlyMsg = '🔑 **Chưa có hoặc sai Gemini API Key.** Hãy bấm biểu tượng **⚙️ (Cài đặt)** ở góc trên khung chat để nhập API Key miễn phí từ Google AI Studio.';
+        } else if (err.status === 429) {
+          friendlyMsg = '⏳ **API Key đang tạm hết hạn mức lượt gọi.** Vui lòng đợi khoảng 1 phút rồi thử lại.';
+        } else if (!navigator.onLine) {
+          friendlyMsg = '📡 **Mất kết nối mạng.** Vui lòng kiểm tra Internet và thử lại.';
+        } else {
+          friendlyMsg += `(${err.message || 'Lỗi không xác định'}). Hãy kiểm tra lại API Key trong mục ⚙️ Cài đặt.`;
+        }
+        history.push({ role: 'model', text: friendlyMsg, timestamp: new Date().toISOString() });
+        saveState();
+      } finally {
+        isCoachLoading = false;
+        document.getElementById('coachSendBtn').disabled = false;
+        renderCoachMessages();
+      }
+    }
+
+    function clearCurrentDayChat() {
+      const btn = document.getElementById('clearChatBtn');
+      if (!clearChatConfirm) {
+        clearChatConfirm = true;
+        btn.textContent = 'Xóa?';
+        btn.classList.add('bg-red-600', 'text-white');
+        setTimeout(() => {
+          clearChatConfirm = false;
+          btn.textContent = '🗑';
+          btn.classList.remove('bg-red-600', 'text-white');
+        }, 3000);
+      } else {
+        appState.days[appState.currentDay].chatHistory = [];
+        clearChatConfirm = false;
+        btn.textContent = '🗑';
+        btn.classList.remove('bg-red-600', 'text-white');
+        saveState();
+        renderCoachMessages();
+        showToast(`Đã xóa lịch sử trò chuyện Ngày ${appState.currentDay}`, 'info');
+      }
+    }
+
+    function openCoachSettings() {
+      document.getElementById('settingApiKey').value = coachSettings.apiKey || '';
+      document.getElementById('settingModel').value = coachSettings.model || 'gemini-2.5-flash';
+      document.getElementById('testConnResult').classList.add('hidden');
+      document.getElementById('coachSettingsModal').classList.remove('hidden');
+    }
+
+    function closeCoachSettings() {
+      document.getElementById('coachSettingsModal').classList.add('hidden');
+    }
+
+    function saveCoachSettings() {
+      coachSettings.apiKey = document.getElementById('settingApiKey').value.trim();
+      coachSettings.model = document.getElementById('settingModel').value;
+      localStorage.setItem(COACH_SETTINGS_KEY, JSON.stringify(coachSettings));
+      closeCoachSettings();
+      showToast('Đã lưu cài đặt AI Coach!', 'success');
+    }
+
+    async function testCoachConnection() {
+      const key = document.getElementById('settingApiKey').value.trim();
+      const model = key ? document.getElementById('settingModel').value : 'gemini-3-flash-preview';
+      const resBox = document.getElementById('testConnResult');
+      const btn = document.getElementById('testConnBtn');
+
+      btn.disabled = true;
+      btn.textContent = 'Đang kiểm tra...';
+      resBox.className = 'text-xs font-medium px-3 py-2 rounded-xl bg-slate-100 text-slate-600';
+      resBox.textContent = 'Đang gửi tín hiệu kiểm tra tới Google Gemini...';
+
+      try {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key || CANVAS_ENV_API_KEY)}`;
+        const payload = { contents: [{ role: 'user', parts: [{ text: 'Trả lời đúng 2 từ: Kết nối tốt.' }] }] };
+        await callGeminiWithRetry(apiUrl, payload, 1);
+        resBox.className = 'text-xs font-medium px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800';
+        resBox.textContent = `✓ Kết nối thành công với mô hình ${model}!`;
+      } catch (err) {
+        resBox.className = 'text-xs font-medium px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700';
+        resBox.textContent = (err.status === 400 || err.status === 401 || err.status === 403)
+          ? '✕ API Key không hợp lệ hoặc chưa được nhập. Vui lòng kiểm tra lại.'
+          : `✕ Lỗi kết nối: ${err.message || 'Không thể liên hệ Gemini API'}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔌 Kiểm tra kết nối';
+      }
+    }
+
+    /* =========================================================================
+       11. INITIALIZATION
+       ========================================================================= */
+    const timers = {
+      daily: { left: 30, interval: null },
+      pocket: { left: 30, interval: null }
+    };
+
+    function toggleTimer(key) {
+      const t = timers[key];
+      const display = document.getElementById(`${key}TimerDisplay`);
+      const btn = document.getElementById(`${key}TimerBtn`);
+
+      if (t.interval) {
+        clearInterval(t.interval);
+        t.interval = null;
+        t.left = 30;
+        display.textContent = '00:30';
+        btn.textContent = key === 'daily' ? '⏱️ Dừng lại 30s Zoom Out' : '⏱️ Bắt đầu 30s';
+        return;
+      }
+
+      t.left = 30;
+      display.textContent = '00:30';
+      btn.textContent = '⏹ Dừng lại';
+      t.interval = setInterval(() => {
+        t.left--;
+        display.textContent = `00:${String(t.left).padStart(2, '0')}`;
+        if (t.left <= 0) {
+          clearInterval(t.interval);
+          t.interval = null;
+          btn.textContent = '↺ Chạy lại 30s';
+          showToast('⏱️ Đã hết 30 giây Zoom Out! Bạn đã sẵn sàng ra quyết định sáng suốt hơn.', 'success');
+        }
+      }, 1000);
+    }
+
+    function renderChecklistItems(containerId, checkedArr, onChange) {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = '';
+      CHECKLIST_QUESTIONS.forEach((item, idx) => {
+        const isChecked = !!checkedArr[idx];
+        const card = document.createElement('label');
+        card.className = `flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
+          isChecked ? 'bg-brand-50/70 border-brand-600' : 'bg-white border-slate-200 hover:border-slate-300'
+        }`;
+        card.innerHTML = `
+          <input type="checkbox" ${isChecked ? 'checked' : ''} class="mt-1 w-4 h-4 accent-teal-700 rounded cursor-pointer" />
+          <div class="space-y-0.5">
+            <div class="text-sm font-semibold text-slate-900">${item.q}</div>
+            <div class="text-xs text-slate-500">${item.hint}</div>
+          </div>
+        `;
+        card.querySelector('input').onchange = (e) => {
+          onChange(idx, e.target.checked);
+          renderChecklistItems(containerId, checkedArr, onChange);
+        };
+        wrap.appendChild(card);
+      });
+    }
+
+    function renderPocketChecklist() {
+      renderChecklistItems('pocketChecklistContainer', appState.pocketChecklist, (idx, checked) => {
+        appState.pocketChecklist[idx] = checked;
+        saveState();
+        updateReadinessMeter();
+      });
+      updateReadinessMeter();
+    }
+
+    function updateReadinessMeter() {
+      const count = appState.pocketChecklist.filter(Boolean).length;
+      const pct = Math.round((count / 5) * 100);
+      document.getElementById('readinessBadge').textContent = `${count}/5 câu`;
+      document.getElementById('readinessBar').style.width = `${pct}%`;
+
+      let msg = 'Hãy dừng lại 30 giây và tick chọn từng câu bạn đã suy ngẫm.';
+      if (count >= 1 && count <= 2) msg = 'Mới chạm bề mặt — hãy soi kỹ thêm tác động dài hạn và vòng lặp nhé!';
+      if (count >= 3 && count <= 4) msg = 'Khá vững rồi! Kiểm tra nốt góc nhìn toàn cảnh trước khi chốt.';
+      if (count === 5) msg = '🌟 Sẵn sàng 100%! Bạn đã nhìn đủ sâu và đủ rộng để ra quyết định.';
+      document.getElementById('readinessText').textContent = msg;
+    }
+
+    function resetPocketChecklist() {
+      appState.pocketChecklist = [false, false, false, false, false];
+      saveState();
+      renderPocketChecklist();
+      showToast('Đã làm mới Checklist 30 giây', 'info');
+    }
+
+    /* =========================================================================
+       8. TAB 4: LEVERAGE LOG & EXPORT / IMPORT
+       ========================================================================= */
+    function initLogFilter() {
+      const sel = document.getElementById('logDomainFilter');
+      DOMAINS.forEach(dom => {
+        const opt = document.createElement('option');
+        opt.value = dom.id;
+        opt.textContent = `${dom.icon} ${dom.name}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderLeverageLog() {
+      const filter = document.getElementById('logDomainFilter').value;
+      const container = document.getElementById('leverageLogContainer');
+      let html = '';
+
+      for (let day = 1; day <= 29; day++) {
+        const d = appState.days[day];
+        const dom = getDomainForDay(day);
+        if (filter !== 'all' && dom.id !== filter) continue;
+        if (!d.bottleneck && !d.leverage && !d.learned) continue;
+
+        html += `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold bg-white border border-slate-200 px-2.5 py-1 rounded-lg text-slate-800">Ngày ${day}</span>
+                <span class="text-xs font-semibold text-brand-800">${dom.icon} ${dom.name}</span>
+              </div>
+              <button onclick="openDay(${day})" class="text-xs font-medium text-brand-700 hover:underline">Mở ngày này →</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="bg-bottleneck-50/80 border border-bottleneck-100 rounded-lg p-3">
+                <div class="font-bold text-bottleneck-700 mb-1">🚧 Điểm nghẽn</div>
+                <div class="text-slate-700">${d.bottleneck ? escapeHtml(d.bottleneck) : '<span class="text-slate-400 italic">Chưa ghi</span>'}</div>
+              </div>
+              <div class="bg-leverage-50/80 border border-leverage-100 rounded-lg p-3">
+                <div class="font-bold text-leverage-700 mb-1">⭐ Điểm đòn bẩy</div>
+                <div class="text-slate-700">${d.leverage ? escapeHtml(d.leverage) : '<span class="text-slate-400 italic">Chưa ghi</span>'}</div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-lg p-3">
+                <div class="font-bold text-slate-800 mb-1">💡 Bài học</div>
+                <div class="text-slate-700">${d.learned ? escapeHtml(d.learned) : '<span class="text-slate-400 italic">Chưa ghi</span>'}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html || `
+        <div class="text-center py-8 text-sm text-slate-400">
+          Chưa có Điểm nghẽn hoặc Đòn bẩy nào được ghi nhận. Hãy bắt đầu thực hành ở tab <strong>Thực hành hôm nay</strong>!
+        </div>
+      `;
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, `systems-thinking-30-backup-${new Date().toISOString().slice(0, 10)}.json`);
+      showToast('Đã xuất tệp sao lưu JSON', 'success');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.days) throw new Error('Invalid format');
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          appState = loadState();
+          renderOverview();
+          renderDailyView();
+          renderLeverageLog();
+          labCldInstance.setData(appState.labCld);
+          showToast('Đã nhập dữ liệu thành công!', 'success');
+        } catch (err) {
+          showToast('Tệp JSON không hợp lệ.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function exportCSV() {
+      const headers = ['Ngày', 'Chủ đề', 'Trạng thái', 'Tình huống', 'Mục tiêu', 'Điểm nghẽn', 'Điểm đòn bẩy', 'Quyết định', 'Điểm Matching', 'Bài học', 'Còn vướng'];
+      const rows = [headers];
+      for (let i = 1; i <= 30; i++) {
+        const d = appState.days[i];
+        const dom = getDomainForDay(i);
+        rows.push([
+          `Ngày ${i}`,
+          i === 30 ? 'Tổng kết' : dom.name,
+          d.completed ? 'Hoàn thành' : 'Chưa xong',
+          d.situation || d.d30Lookback || '',
+          d.goal || d.d30Changes || '',
+          d.bottleneck || '',
+          d.leverage || d.d30KeyInsight || '',
+          d.decision || d.d30Commit || '',
+          d.matching || '',
+          d.learned || d.d30Pride || '',
+          d.stuck || d.d30Improve || ''
+        ]);
+      }
+      const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      downloadBlob(blob, `systems-thinking-30-report-${new Date().toISOString().slice(0, 10)}.csv`);
+      showToast('Đã xuất báo cáo CSV (hỗ trợ mở bằng Excel/Google Sheets)', 'success');
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    /* =========================================================================
+       9. MODULAR CAUSAL LOOP DIAGRAM (CLD) BUILDER ENGINE
+       ========================================================================= */
+    class CLDStudio {
+      constructor(mountEl, initialData, onChange) {
+        this.mountEl = mountEl;
+        this.data = initialData || { nodes: [], links: [], loops: [] };
+        this.onChange = onChange;
+        this.mode = 'select'; // 'select' | 'link-pos' | 'link-neg'
+        this.selected = null; // { type: 'node'|'link'|'loop', id }
+        this.linkSourceId = null;
+        this.dragging = null;
+        this.clearConfirmPending = false;
+
+        this._initDOM();
+        this._bindEvents();
+        this.setMode('select');
+        this.render();
+      }
+
+      setData(newData) {
+        this.data = newData || { nodes: [], links: [], loops: [] };
+        this.selected = null;
+        this.linkSourceId = null;
+        this.render();
+      }
+
+      _initDOM() {
+        const tpl = document.getElementById('cldStudioTemplate');
+        this.mountEl.innerHTML = '';
+        this.mountEl.appendChild(tpl.content.cloneNode(true));
+
+        this.root = this.mountEl.querySelector('.cld-studio');
+        this.svg = this.root.querySelector('.cld-svg');
+        this.linksLayer = this.root.querySelector('.cld-links-layer');
+        this.loopsLayer = this.root.querySelector('.cld-loops-layer');
+        this.nodesLayer = this.root.querySelector('.cld-nodes-layer');
+        this.nodeInput = this.root.querySelector('.cld-node-input');
+        this.inspector = this.root.querySelector('.cld-inspector');
+        this.inspectorControls = this.root.querySelector('.cld-inspector-controls');
+        this.hintText = this.root.querySelector('.cld-hint-text');
+        this.clearBtn = this.root.querySelector('.cld-clear-btn');
+      }
+
+      _bindEvents() {
+        // Add node button & Enter key
+        this.root.querySelector('.cld-add-node-btn').onclick = () => this.addNodeFromInput();
+        this.nodeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') this.addNodeFromInput();
+        });
+
+        // Modes
+        this.root.querySelectorAll('.cld-mode-btn').forEach(btn => {
+          btn.onclick = () => this.setMode(btn.dataset.mode);
+        });
+
+        // Add Loop R / B
+        this.root.querySelector('.cld-add-r-btn').onclick = () => this.addLoop('R');
+        this.root.querySelector('.cld-add-b-btn').onclick = () => this.addLoop('B');
+
+        // Templates
+        this.root.querySelectorAll('.cld-tpl-btn').forEach(btn => {
+          btn.onclick = () => {
+            const tplData = JSON.parse(JSON.stringify(CLD_TEMPLATES[btn.dataset.tpl]));
+            this.data.nodes = tplData.nodes;
+            this.data.links = tplData.links;
+            this.data.loops = tplData.loops;
+            this.selected = null;
+            this.linkSourceId = null;
+            this.onChange();
+            this.render();
+            showToast('Đã tải sơ đồ mẫu lên bảng vẽ', 'info');
+          };
+        });
+
+        // Delete selected
+        this.root.querySelector('.cld-delete-selected-btn').onclick = () => this.deleteSelected();
+
+        // Clear canvas (inline 2-step confirm, no window.confirm)
+        this.clearBtn.onclick = () => {
+          if (!this.clearConfirmPending) {
+            this.clearConfirmPending = true;
+            this.clearBtn.textContent = 'Bấm lại để xác nhận xóa';
+            this.clearBtn.classList.add('bg-red-600', 'text-white');
+            setTimeout(() => {
+              this.clearConfirmPending = false;
+              this.clearBtn.textContent = '🗑 Xóa bảng vẽ';
+              this.clearBtn.classList.remove('bg-red-600', 'text-white');
+            }, 3000);
+          } else {
+            this.data.nodes = [];
+            this.data.links = [];
+            this.data.loops = [];
+            this.selected = null;
+            this.clearConfirmPending = false;
+            this.clearBtn.textContent = '🗑 Xóa bảng vẽ';
+            this.clearBtn.classList.remove('bg-red-600', 'text-white');
+            this.onChange();
+            this.render();
+          }
+        };
+
+        // Export SVG
+        this.root.querySelector('.cld-export-svg-btn').onclick = () => this.exportSVG();
+
+        // Canvas click & double-click
+        this.svg.addEventListener('click', (e) => {
+          if (e.target === this.svg) {
+            this.selected = null;
+            this.linkSourceId = null;
+            this.render();
+          }
+        });
+
+        this.svg.addEventListener('dblclick', (e) => {
+          if (e.target === this.svg) {
+            const pt = this._getSvgPoint(e);
+            const label = this.nodeInput.value.trim() || `Biến số ${this.data.nodes.length + 1}`;
+            this.nodeInput.value = '';
+            this._createNode(label, pt.x, pt.y);
+          }
+        });
+
+        // Pointer drag move / up (supports both Mouse & Touch)
+        this.svg.addEventListener('pointermove', (e) => {
+          if (!this.dragging) return;
+          const pt = this._getSvgPoint(e);
+          const rect = this.svg.getBoundingClientRect();
+          const x = Math.max(60, Math.min(rect.width - 60, pt.x - this.dragging.dx));
+          const y = Math.max(30, Math.min(rect.height - 30, pt.y - this.dragging.dy));
+          this.dragging.item.x = Math.round(x);
+          this.dragging.item.y = Math.round(y);
+          this.render();
+        });
+
+        window.addEventListener('pointerup', () => {
+          if (this.dragging) {
+            this.dragging = null;
+            this.onChange();
+          }
+        });
+      }
+
+      _getSvgPoint(e) {
+        const rect = this.svg.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      setMode(mode) {
+        this.mode = mode;
+        this.linkSourceId = null;
+        this.root.querySelectorAll('.cld-mode-btn').forEach(btn => {
+          const active = btn.dataset.mode === mode;
+          if (active) {
+            btn.className = 'cld-mode-btn text-xs font-semibold px-3 py-2 rounded-xl border border-brand-700 bg-brand-700 text-white transition';
+          } else {
+            btn.className = 'cld-mode-btn text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition';
+          }
+        });
+
+        if (mode === 'select') {
+          this.hintText.textContent = 'Mẹo: Nhấp đúp vào vùng trống để thêm biến số nhanh, kéo thả để sắp xếp, bấm vào biến để gắn thẻ Điểm nghẽn / Đòn bẩy.';
+        } else if (mode === 'link-pos') {
+          this.hintText.textContent = 'Chế độ Nối (+ Cùng chiều): Bấm vào Biến nguồn, sau đó bấm vào Biến đích để tạo mũi tên (+).';
+        } else {
+          this.hintText.textContent = 'Chế độ Nối (- Ngược chiều): Bấm vào Biến nguồn, sau đó bấm vào Biến đích để tạo mũi tên (-).';
+        }
+        this.render();
+      }
+
+      addNodeFromInput() {
+        const label = this.nodeInput.value.trim();
+        if (!label) {
+          this.nodeInput.focus();
+          return;
+        }
+        const rect = this.svg.getBoundingClientRect();
+        const w = rect.width || 600;
+        const h = rect.height || 400;
+        const x = Math.round(120 + Math.random() * Math.max(100, w - 240));
+        const y = Math.round(70 + Math.random() * Math.max(100, h - 140));
+        this.nodeInput.value = '';
+        this._createNode(label, x, y);
+      }
+
+      _createNode(label, x, y) {
+        const node = { id: 'n_' + Date.now(), label, x, y, tag: 'normal' };
+        this.data.nodes.push(node);
+        this.selected = { type: 'node', id: node.id };
+        this.onChange();
+        this.render();
+      }
+
+      addLoop(type) {
+        const rect = this.svg.getBoundingClientRect();
+        const x = Math.round((rect.width || 600) / 2);
+        const y = Math.round((rect.height || 400) / 2);
+        const lp = { id: 'lp_' + Date.now(), type, x, y };
+        this.data.loops.push(lp);
+        this.selected = { type: 'loop', id: lp.id };
+        this.onChange();
+        this.render();
+      }
+
+      deleteSelected() {
+        if (!this.selected) return;
+        if (this.selected.type === 'node') {
+          this.data.nodes = this.data.nodes.filter(n => n.id !== this.selected.id);
+          this.data.links = this.data.links.filter(l => l.from !== this.selected.id && l.to !== this.selected.id);
+        } else if (this.selected.type === 'link') {
+          this.data.links = this.data.links.filter(l => l.id !== this.selected.id);
+        } else if (this.selected.type === 'loop') {
+          this.data.loops = this.data.loops.filter(lp => lp.id !== this.selected.id);
+        }
+        this.selected = null;
+        this.onChange();
+        this.render();
+      }
+
+      _renderInspector() {
+        if (!this.selected) {
+          this.inspector.classList.add('hidden');
+          return;
+        }
+        this.inspector.classList.remove('hidden');
+        this.inspectorControls.innerHTML = '';
+
+        if (this.selected.type === 'node') {
+          const node = this.data.nodes.find(n => n.id === this.selected.id);
+          if (!node) return;
+
+          // Rename input
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.value = node.label;
+          inp.className = 'bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-medium w-44 focus:outline-none focus:ring-2 focus:ring-brand-600';
+          inp.oninput = (e) => {
+            node.label = e.target.value;
+            this.onChange();
+            this.render(false);
+          };
+          this.inspectorControls.appendChild(inp);
+
+          // Diagnosis tags
+          const tags = [
+            { id: 'normal', label: 'Bình thường', cls: 'border-slate-300 bg-white text-slate-700' },
+            { id: 'bottleneck', label: '🚧 Điểm nghẽn', cls: 'border-red-300 bg-red-50 text-red-700' },
+            { id: 'leverage', label: '⭐ Điểm đòn bẩy', cls: 'border-emerald-300 bg-emerald-50 text-emerald-700' }
+          ];
+          tags.forEach(t => {
+            const btn = document.createElement('button');
+            btn.className = `px-2.5 py-1 rounded-lg border font-semibold transition ${t.cls} ${node.tag === t.id ? 'ring-2 ring-offset-1 ring-brand-600' : 'opacity-75 hover:opacity-100'}`;
+            btn.textContent = t.label;
+            btn.onclick = () => {
+              node.tag = t.id;
+              this.onChange();
+              this.render();
+            };
+            this.inspectorControls.appendChild(btn);
+          });
+        } else if (this.selected.type === 'link') {
+          const link = this.data.links.find(l => l.id === this.selected.id);
+          if (!link) return;
+
+          const polBtn = document.createElement('button');
+          polBtn.className = 'px-3 py-1 rounded-lg border border-slate-300 bg-white font-semibold text-slate-700 hover:bg-slate-50';
+          polBtn.textContent = `Đổi chiều: hiện tại (${link.polarity})`;
+          polBtn.onclick = () => {
+            link.polarity = link.polarity === '+' ? '-' : '+';
+            this.onChange();
+            this.render();
+          };
+          this.inspectorControls.appendChild(polBtn);
+
+          const delayBtn = document.createElement('button');
+          delayBtn.className = `px-3 py-1 rounded-lg border font-semibold ${link.delay ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-300 bg-white text-slate-700'}`;
+          delayBtn.textContent = link.delay ? '✓ Có Độ trễ (||)' : '+ Thêm Độ trễ (||)';
+          delayBtn.onclick = () => {
+            link.delay = !link.delay;
+            this.onChange();
+            this.render();
+          };
+          this.inspectorControls.appendChild(delayBtn);
+        } else if (this.selected.type === 'loop') {
+          const lp = this.data.loops.find(l => l.id === this.selected.id);
+          if (!lp) return;
+          const toggleBtn = document.createElement('button');
+          toggleBtn.className = 'px-3 py-1 rounded-lg border border-slate-300 bg-white font-semibold text-slate-700';
+          toggleBtn.textContent = lp.type === 'R' ? 'Đang chọn: Vòng củng cố (R) — Bấm đổi sang (B)' : 'Đang chọn: Vòng cân bằng (B) — Bấm đổi sang (R)';
+          toggleBtn.onclick = () => {
+            lp.type = lp.type === 'R' ? 'B' : 'R';
+            this.onChange();
+            this.render();
+          };
+          this.inspectorControls.appendChild(toggleBtn);
+        }
+      }
+
+      render(updateInspector = true) {
+        if (updateInspector) this._renderInspector();
+
+        this.linksLayer.innerHTML = '';
+        this.loopsLayer.innerHTML = '';
+        this.nodesLayer.innerHTML = '';
+
+        const ns = 'http://www.w3.org/2000/svg';
+
+        // 1. Render Links
+        this.data.links.forEach(link => {
+          const from = this.data.nodes.find(n => n.id === link.from);
+          const to = this.data.nodes.find(n => n.id === link.to);
+          if (!from || !to) return;
+
+          const dx = to.x - from.x;
+          const dy = to.y - from.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const ux = dx / dist;
+          const uy = dy / dist;
+
+          // Curve offset
+          const curve = 34;
+          const nx = -uy;
+          const ny = ux;
+          const cx = (from.x + to.x) / 2 + nx * curve;
+          const cy = (from.y + to.y) / 2 + ny * curve;
+
+          // Trim start/end so arrow stops neatly outside node box
+          const padStart = 42;
+          const padEnd = 46;
+          const sx = from.x + ux * padStart;
+          const sy = from.y + uy * padStart;
+          const ex = to.x - ux * padEnd;
+          const ey = to.y - uy * padEnd;
+
+          const dPath = `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`;
+          const isSel = this.selected?.type === 'link' && this.selected.id === link.id;
+          const color = link.polarity === '+' ? '#0F766E' : '#DC2626';
+
+          const g = document.createElementNS(ns, 'g');
+          g.setAttribute('class', 'cld-link');
+
+          // Invisible wider hit path
+          const hit = document.createElementNS(ns, 'path');
+          hit.setAttribute('d', dPath);
+          hit.setAttribute('fill', 'none');
+          hit.setAttribute('stroke', 'transparent');
+          hit.setAttribute('stroke-width', '16');
+          g.appendChild(hit);
+
+          // Visible path
+          const path = document.createElementNS(ns, 'path');
+          path.setAttribute('class', 'link-visible');
+          path.setAttribute('d', dPath);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', color);
+          path.setAttribute('stroke-width', isSel ? '3.5' : '2.2');
+          path.setAttribute('marker-end', link.polarity === '+' ? 'url(#arrow-pos)' : 'url(#arrow-neg)');
+          g.appendChild(path);
+
+          // Midpoint on quadratic bezier (t=0.5)
+          const mx = 0.25 * sx + 0.5 * cx + 0.25 * ex;
+          const my = 0.25 * sy + 0.5 * cy + 0.25 * ey;
+
+          // Polarity badge
+          const badge = document.createElementNS(ns, 'circle');
+          badge.setAttribute('cx', mx);
+          badge.setAttribute('cy', my);
+          badge.setAttribute('r', '11');
+          badge.setAttribute('fill', '#FFFFFF');
+          badge.setAttribute('stroke', color);
+          badge.setAttribute('stroke-width', '1.8');
+          g.appendChild(badge);
+
+          const txt = document.createElementNS(ns, 'text');
+          txt.setAttribute('x', mx);
+          txt.setAttribute('y', my + 4);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('font-size', '13');
+          txt.setAttribute('font-weight', '700');
+          txt.setAttribute('fill', color);
+          txt.textContent = link.polarity;
+          g.appendChild(txt);
+
+          // Delay symbol (||)
+          if (link.delay) {
+            const dxPos = mx + nx * 18;
+            const dyPos = my + ny * 18;
+            const dTxt = document.createElementNS(ns, 'text');
+            dTxt.setAttribute('x', dxPos);
+            dTxt.setAttribute('y', dyPos + 4);
+            dTxt.setAttribute('text-anchor', 'middle');
+            dTxt.setAttribute('font-size', '12');
+            dTxt.setAttribute('font-weight', '800');
+            dTxt.setAttribute('fill', '#475569');
+            dTxt.textContent = '||';
+            g.appendChild(dTxt);
+          }
+
+          g.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.selected = { type: 'link', id: link.id };
+            this.render();
+          });
+
+          this.linksLayer.appendChild(g);
+        });
+
+        // 2. Render Loops (R / B)
+        this.data.loops.forEach(lp => {
+          const isSel = this.selected?.type === 'loop' && this.selected.id === lp.id;
+          const isR = lp.type === 'R';
+          const g = document.createElementNS(ns, 'g');
+          g.setAttribute('class', 'cld-node');
+          g.setAttribute('transform', `translate(${lp.x}, ${lp.y})`);
+
+          const circle = document.createElementNS(ns, 'circle');
+          circle.setAttribute('r', '22');
+          circle.setAttribute('fill', isR ? '#FFFBEB' : '#F0F9FF');
+          circle.setAttribute('stroke', isSel ? '#0F766E' : (isR ? '#D97706' : '#0284C7'));
+          circle.setAttribute('stroke-width', isSel ? '3' : '2');
+          circle.setAttribute('stroke-dasharray', '4 3');
+          g.appendChild(circle);
+
+          const text = document.createElementNS(ns, 'text');
+          text.setAttribute('y', '5');
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('font-size', '15');
+          text.setAttribute('font-weight', '800');
+          text.setAttribute('fill', isR ? '#B45309' : '#0369A1');
+          text.textContent = lp.type;
+          g.appendChild(text);
+
+          g.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            this.selected = { type: 'loop', id: lp.id };
+            const pt = this._getSvgPoint(e);
+            this.dragging = { item: lp, dx: pt.x - lp.x, dy: pt.y - lp.y };
+            this.render();
+          });
+
+          this.loopsLayer.appendChild(g);
+        });
+
+        // 3. Render Nodes
+        this.data.nodes.forEach(node => {
+          const isSel = this.selected?.type === 'node' && this.selected.id === node.id;
+          const isSource = this.linkSourceId === node.id;
+          const w = Math.max(110, Math.min(200, node.label.length * 7.5 + 28));
+          const h = 42;
+
+          let fill = '#FFFFFF';
+          let stroke = '#CBD5E1';
+          let textColor = '#0F172A';
+          let badgeIcon = '';
+
+          if (node.tag === 'bottleneck') {
+            fill = '#FEF2F2';
+            stroke = '#DC2626';
+            textColor = '#991B1B';
+            badgeIcon = '🚧';
+          } else if (node.tag === 'leverage') {
+            fill = '#ECFDF5';
+            stroke = '#059669';
+            textColor = '#065F46';
+            badgeIcon = '⭐';
+          }
+
+          if (isSel || isSource) {
+            stroke = '#0F766E';
+          }
+
+          const g = document.createElementNS(ns, 'g');
+          g.setAttribute('class', 'cld-node');
+          g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
+
+          const rect = document.createElementNS(ns, 'rect');
+          rect.setAttribute('x', -w / 2);
+          rect.setAttribute('y', -h / 2);
+          rect.setAttribute('width', w);
+          rect.setAttribute('height', h);
+          rect.setAttribute('rx', '12');
+          rect.setAttribute('fill', fill);
+          rect.setAttribute('stroke', stroke);
+          rect.setAttribute('stroke-width', isSel || isSource ? '3' : '2');
+          g.appendChild(rect);
+
+          const text = document.createElementNS(ns, 'text');
+          text.setAttribute('y', '4');
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('font-size', '12');
+          text.setAttribute('font-weight', '600');
+          text.setAttribute('fill', textColor);
+          text.textContent = node.label.length > 24 ? node.label.slice(0, 22) + '…' : node.label;
+          g.appendChild(text);
+
+          if (badgeIcon) {
+            const b = document.createElementNS(ns, 'text');
+            b.setAttribute('x', w / 2 - 4);
+            b.setAttribute('y', -h / 2 + 4);
+            b.setAttribute('font-size', '14');
+            b.textContent = badgeIcon;
+            g.appendChild(b);
+          }
+
+          g.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            if (this.mode === 'link-pos' || this.mode === 'link-neg') {
+              if (!this.linkSourceId) {
+                this.linkSourceId = node.id;
+                this.render();
+              } else if (this.linkSourceId !== node.id) {
+                const polarity = this.mode === 'link-pos' ? '+' : '-';
+                const newLink = {
+                  id: 'l_' + Date.now(),
+                  from: this.linkSourceId,
+                  to: node.id,
+                  polarity,
+                  delay: false
+                };
+                this.data.links.push(newLink);
+                this.linkSourceId = null;
+                this.selected = { type: 'link', id: newLink.id };
+                this.onChange();
+                this.render();
+              }
+              return;
+            }
+
+            this.selected = { type: 'node', id: node.id };
+            const pt = this._getSvgPoint(e);
+            this.dragging = { item: node, dx: pt.x - node.x, dy: pt.y - node.y };
+            this.render();
+          });
+
+          this.nodesLayer.appendChild(g);
+        });
+      }
+
+      exportSVG() {
+        const clone = this.svg.cloneNode(true);
+        clone.setAttribute('style', 'background-color:#FFFFFF; font-family: sans-serif;');
+        const serializer = new XMLSerializer();
+        const str = serializer.serializeToString(clone);
+        const blob = new Blob([str], { type: 'image/svg+xml;charset=utf-8' });
+        downloadBlob(blob, `causal-loop-diagram-${new Date().toISOString().slice(0, 10)}.svg`);
+        showToast('Đã tải ảnh sơ đồ SVG!', 'success');
+      }
+    }
+
+    /* =========================================================================
+       10. INITIALIZATION
+       ========================================================================= */
+    let dailyCldInstance = null;
+    let labCldInstance = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initDaySelect();
+      initLogFilter();
+
+      dailyCldInstance = new CLDStudio(
+        document.getElementById('dailyCldMount'),
+        appState.days[appState.currentDay].cld,
+        () => saveState()
+      );
+
+      labCldInstance = new CLDStudio(
+        document.getElementById('labCldMount'),
+        appState.labCld,
+        () => saveState()
+      );
+
+      switchTab('overview');
+      updateCoachContextBadge();
+    });
+  </script>
+</body>
+</html>
